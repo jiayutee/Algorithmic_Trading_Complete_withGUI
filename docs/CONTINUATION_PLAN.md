@@ -265,3 +265,11 @@ Implemented and tested on synthetic data (PR pending review): `core/diffusion_se
 
 ## 2026-11-23 — Phase 10.0 slice 1: CI fix
 Fixed a pandas-3 timestamp-resolution bug in `Events.day` that broke the day-block bootstrap on CI (PR #59, same branch). Tested locally; awaiting CI and owner review. Not merged.
+
+## 2026-11-22 - openbb_news repaired via Yahoo-search fallback (PR pending review)
+Cause of the seven-week gap in dated headlines: yfinance 0.2.55's `get_news` raises "YAHOO! FINANCE IS CURRENTLY DOWN" while Yahoo
+itself answers (its `ncp` POST no longer returns what the library expects), so `openbb_news` returned nothing and its circuit stayed open.
+Fix: `OpenBBNewsSource` now falls back to Yahoo's public search endpoint (real `providerPublishTime`; crypto searched by coin name,
+kept only if tied to the coin); undated OpenBB rows are now flagged `pub_time_is_fetch_time`. Switch off: `OPENBB_NEWS_YAHOO_FALLBACK=false`.
+Live check 2026-11-22: BTCUSDT 20, ETHUSDT 15, AAPL 23 dated items. 1775 passed. Implemented and tested; not merged, not deployed
+(collectors run this checkout). Limits: Yahoo's endpoint is unofficial and may change; proper fix is upgrading yfinance (not done, env change).
