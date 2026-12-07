@@ -94,7 +94,8 @@ scripts/
 
 ## Orchestrator
 - All implementation runs use separate task branches/worktrees and PRs targeting main, including overnight and Telegram tasks. No direct-main exception; no automatic merge. Keep tasks In progress until reviewed, merged and validated. Updating the running checkout is separate from merging.
-- Runs via Claude Code scheduled tasks (cron-based, defined under `~/.claude/scheduled-tasks/`) overnight only: 23:05 (morning brief), 23:20 + 00:20 (work-loop `algotrader-work-loop`: safety-first pass + safety-net retry), 01:00 (EOD debrief) — all Berlin local time
+- **Since 2026-12-07 the orchestrator runs as claude.ai project scheduled tasks in the cloud** (project "Algo_Trading"; each run opens its own thread there and sends Telegram via the Default cloud environment): morning brief 23:12, work-loop 23:28 + 00:28, EOD debrief 01:22 (Berlin). Cloud runs cannot reach the Mac's local data (news store, Kalshi DB, paper account, logs), launchd or `.env`; agenda items that need them are marked `NEEDS MAC:` and skipped. The local Mac schedule below is being retired (owner disables it); collectors, paper execution and the Telegram listener stay on the Mac.
+- (Legacy, Mac) Runs via Claude Code scheduled tasks (cron-based, defined under `~/.claude/scheduled-tasks/`) overnight only: 23:05 (morning brief), 23:20 + 00:20 (work-loop `algotrader-work-loop`: safety-first pass + safety-net retry), 01:00 (EOD debrief) — all Berlin local time
 - Schedule deliberately avoids: CariGaji orchestrator (02:00-16:00) and the owner's
   reserved manual-prompting window (19:30-23:00) — both share the same Claude token pool
 - Two-way Telegram bot (chat_id=51218456) — user can send instructions, orchestrator responds
