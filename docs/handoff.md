@@ -1,4 +1,15 @@
-# Claude / Codex handoff — updated 2026-11-16
+# Handoff
+
+Read this first. After every task, **overwrite the "Last task" block** (keep it under ~25 lines), then move the old block into the log below. Distinguish implemented, tested, merged and deployed. Plan and notebook: [CONTINUATION_PLAN.md](CONTINUATION_PLAN.md), [algotrader_notebook.html](algotrader_notebook.html).
+
+## Last task — 2026-12-07 — Phase 10.0 news diffusion (slice 1 merged); handoff file restructured
+**Current task:** Phase 10.0, how news sentiment gets priced in over time (`docs/PHASE_10_0_PREREGISTRATION.md`, approved 2026-11-22). Slice 2 (ONE real-data run) is not started.
+**Finished (merged to main):** #56 pre-registration draft; #58 owner approval recorded; #59 slice 1 synthetic harness `core/diffusion_sentiment.py` + tests (planted-signal recovery, noise false-positive rate, placebo, look-ahead check; also fixed a pandas 3 timestamp-resolution bug that broke the day-block bootstrap on CI); #57 Yahoo-search fallback so news carries dated headlines again. This PR: `CODEX_HANDOFF.md` renamed to `handoff.md` with this block.
+**Problems / stuck:** (1) Sample size: read-only count of the news store (2026-12-06) gives 436 de-clustered events, 180 in the 40% holdout, below the pre-registered 200, so a run today ends INSUFFICIENT DATA. (2) Timestamp quality: 4,702 of 5,408 rows since 09-01 have microsecond-precision `datetime_utc`, the collector's fetch-time pattern; only 706 look like real publication times (strict view: 101 events, 19 in the holdout). `pub_time_is_fetch_time` is 0 on every row, so it does not catch this. The reaction model needs true publication time. (3) The decay parameter tau is weakly identified (single samples can miss by ~30%; the median over seeds is unbiased).
+**Next steps:** (a) check whether #57 now yields whole-second source timestamps in new rows; (b) re-count in about two weeks (lenient count reaches 200 holdout events around 2026-12-20 at ~4.6 events/day); (c) if only whole-second rows count, write that rule as a dated amendment BEFORE the run, never after seeing numbers; (d) then slice 2 once, then slice 3 (teaching doc and plot). Never lower the 200 bar.
+**Related open issues:** shadow ledger (`python -m core.portfolio_shadow update`) started 2026-11-15, daily launchd job NOT installed, no conclusion before 180 forward days; paper runner last restarted 2026-10-14, so it does not run newer main; desktop "Older" button unverified on a real display; GitHub branch protection not configured; Kalshi collector exit code 3 after sleep; Kalshi 9.2 and Phase 4.3 hold decisions are the owner's; Hawkes lesson continues in the notebook (artifact v16): numerical fitting and the Kalshi timing link are next.
+
+## Log of earlier tasks (newest entries are at the bottom)
 
 ## Latest: Phase 9.2 slice 1 harness (2026-11-16, PR #54 pending review)
 Branch `research/phase-9-2-slice1-harness` from main 68bd60f. Adds `training_ground/experiments_9_2.py` (the frozen protocol
@@ -6,7 +17,7 @@ from docs/PHASE_9_2_PREREGISTRATION.md) and `tests/test_experiments_9_2.py` (26 
 Not run on real data: no 9.2 number exists yet. Open items: confirm the family grouping (event_ticker prefix), and the F-bucket
 exploratory output is null for now. Not merged, not deployed. Details: CONTINUATION_PLAN.md, 2026-11-16 entry.
 
-# Claude / Codex handoff — updated 2026-10-14
+## Older log — 2026-10-14
 
 ## Latest: design slice 2 — structure (2026-10-14, PR pending review, stacked on slice 1)
 Branch `design/slice2-structure` (worktree `/private/tmp/algotrader-design-slice2`) is based on slice 1's branch, so merge PR #39
@@ -23,7 +34,7 @@ broker selector not changing the order destination. 1530 passed, 1 skipped. Desk
 the real window before merging. Evidence and limits:
 [design-slice1-safety-clarity-2026-10-13.md](artifacts/design-slice1-safety-clarity-2026-10-13.md). Not merged, not deployed.
 
-# Claude / Codex handoff — updated 2026-10-14
+## Older log — 2026-10-14
 
 ## Latest: desktop backtest isolated from the paper account (2026-10-14, PR open)
 Branch `claude/elastic-kalam-772fd4` from main `47a9ded`. `MainWindow.run_backtest()` no longer borrows and overwrites
@@ -36,7 +47,7 @@ Regression test `tests/test_backtest_paper_isolation.py` (PyQt5 offscreen; skips
 Follow-ups (not done): reload fees in `SimulatedBroker._load_from_store_locked`; look at the intermittent
 `test_two_processes_share_one_account` failure.
 
-# Claude / Codex handoff — updated 2026-10-07
+## Older log — 2026-10-07
 
 ## Latest: main 47a9ded after PRs #35-#37 (2026-10-06/07)
 The owner merged #35 (post-merge validation of 79eaaa9 + news-quality fix slice 1 *proposal*), #36 (Kalshi `resolve`

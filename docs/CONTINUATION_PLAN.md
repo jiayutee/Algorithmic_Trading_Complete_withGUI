@@ -6,7 +6,7 @@ Source of intent: [AlgoTrader notebook](algotrader_notebook.html), confirmed by 
 - [x] Reuse the application's configured sources, ticker/text routing, deadline and circuit breaker in `scripts/smoke_news.py`.
 - [x] Expose per-source delivery timestamps, item counts, elapsed time, failures, cooldown and missing configuration.
 - [x] Record a [live BTC/AAPL probe](artifacts/news-source-smoke-2026-09-19.json) without sentiment scoring or production database writes.
-- [x] Add offline regression coverage and a durable [handoff](CODEX_HANDOFF.md).
+- [x] Add offline regression coverage and a durable [handoff](handoff.md).
 
 ## Evidence and limits
 The live probe delivered five raw items per symbol, all from OpenBB. Brave and DuckDuckGo returned no items; RSS and GDELT timed out or returned slow empty results. NewsAPI and EventRegistry were unconfigured. Each symbol's fetch took about six seconds. Exit zero means some raw delivery for every symbol, not that every provider, article relevance or sentiment is healthy. Initialization time is outside the fetch budget; existing daemon workers can finish after it.
