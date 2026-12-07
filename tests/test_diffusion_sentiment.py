@@ -211,3 +211,23 @@ def test_events_without_a_full_48h_window_or_enough_history_are_dropped_and_coun
     closes, _, _ = _prices()
     early = _headlines([("2026-08-02 12:30", ["ETHUSDT"], "positive", 0.8)])   # < 15 days of history before it
     assert ds.build_events(early, closes).dropped["short_history"] == 1
+
+
+# ------------------------------------------------------------------ amendment 2026-12-07
+def test_fetch_time_stamps_are_dropped_by_default_and_kept_only_in_the_lenient_count():
+    df = _headlines([
+        ("2026-09-10 12:30:00", ["ETHUSDT"], "positive", 0.8),          # source time, whole seconds: kept
+        ("2026-09-10 13:31:07.482913", ["ETHUSDT"], "negative", -0.6),  # collector fetch time (microseconds): dropped
+        ("2026-09-11 00:00:00", ["XRPUSDT"], "negative", -0.5),         # date-only: dropped in both modes
+    ])
+    strict = ds.select_headlines(df)
+    assert len(strict) == 1 and strict.attrs["dropped_fetch_time"] == 1 and strict.attrs["dropped_date_only"] == 1
+    lenient = ds.select_headlines(df, strict_timestamps=False)
+    assert len(lenient) == 2 and lenient.attrs["dropped_fetch_time"] == 0 and lenient.attrs["fetch_time_rows_seen"] == 1
+
+
+def test_best_kernel_is_chosen_on_the_fit_set_not_the_holdout():
+    out = _verdict(0.02)
+    non_null = {k: v for k, v in out["fit_mse"].items() if k != "null"}
+    assert out["best_kernel"] == min(non_null, key=non_null.get)
+    assert "pre_to_post_ratio" in out and np.isfinite(out["pre_slope"])
