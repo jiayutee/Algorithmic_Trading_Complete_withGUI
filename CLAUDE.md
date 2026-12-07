@@ -1,7 +1,8 @@
 # AlgoTrader — CLAUDE.md
 
-## Continuation handoff (owner instruction, 2026-09-19)
-Read `docs/algotrader_notebook.html`, `docs/CONTINUATION_PLAN.md` and `docs/CODEX_HANDOFF.md` before continuing. After each implementation slice, update the notebook, plan, evidence/handoff artifact, Notion sprint task and GitHub. Distinguish implemented, tested, merged and deployed work; keep remaining limitations explicit.
+## Continuation handoff (owner instruction, 2026-09-19; extended 2026-12-07)
+Read `docs/algotrader_notebook.html`, `docs/CONTINUATION_PLAN.md` and `docs/handoff.md` before continuing. After each implementation slice, update the notebook, plan, evidence/handoff artifact, Notion sprint task and GitHub. Distinguish implemented, tested, merged and deployed work; keep remaining limitations explicit.
+**After every task, overwrite the "Last task" block at the top of `docs/handoff.md`** (current task, finished, problems and where stuck, next steps, related open issues; at most ~25 lines), and move the previous block into the dated log below it. Start every new task by reading that block. Do all work in a separate worktree, never by switching branches in the main folder (background jobs run what is checked out there).
 
 ## Project
 **Algorithmic Trading Complete with GUI** — the 51-day sprint targeted **2026-08-18** (revised from 2026-07-28 on 2026-08-09, see Daily Log). That date has passed; work continues open-ended (see Sprint Context).

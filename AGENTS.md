@@ -1,6 +1,6 @@
 # AGENTS.md — rules for any AI coding tool working in this repo
 
-This project is worked on by more than one tool (Claude Code, Codex, scheduled routines) and one human owner.
+This project is worked on by more than one tool (Claude Code, scheduled routines; Codex was used earlier) and one human owner.
 **Read `CLAUDE.md` first**: it is the detailed source of truth (architecture, environments, commands). This file is the short list
 of things that go wrong when several tools share one folder. If the two ever disagree, `CLAUDE.md` wins; tell the owner.
 
@@ -23,7 +23,7 @@ of things that go wrong when several tools share one folder. If the two ever dis
 - Git-ignored files (`.env`, `config/settings.py`) do not exist in new worktrees; copy `config/settings.py` in if a test needs `import app`.
 
 ## Handing work between tools
-- Each slice of work leaves a trail: update the **handoff and plan** (`docs/CODEX_HANDOFF.md`, `docs/CONTINUATION_PLAN.md`, written by Codex; PR #8 is merged),
+- Each slice of work leaves a trail: update the **handoff and plan** (`docs/handoff.md`, `docs/CONTINUATION_PLAN.md`),
   the notebook, the Notion Sprint Board task, and the PR description. Say exactly what was tested and what remains. Never mark a whole phase done for a diagnostic-only change.
 - Before starting, read the newest handoff and the open PRs (`gh pr list` or the GitHub page) so you do not redo or collide with someone else's slice.
 - Untracked documentation copies in the main folder can block `git checkout` of the branch that contains them: compare with the PR, then remove the duplicate.
