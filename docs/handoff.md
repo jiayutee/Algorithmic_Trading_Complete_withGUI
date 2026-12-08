@@ -5,7 +5,8 @@ Read this first. After every task, **overwrite the "Last task" block** (keep it 
 ## Last task — 2026-12-08 — Agent team ("company") design proposal
 **Current task:** design an autonomous agent team (Team Lead, Engineer, Reviewer/QA, Quant Researcher, Risk Officer, Professor) and a guide for training it. Proposal only: `docs/proposals/agent_team.md`, `docs/proposals/training_your_agents.md`.
 **Finished:** assessment of the current setup (owner is the only reviewer; file-area specialists with stale paths; orchestrator runbook still Mac/launch-date based and overridden by cloud task prompts; hand-copied `.claude/agents`; no feedback loop). Owner decision 2026-12-08: **low-risk auto-merge** (Reviewer may merge LOW-tier PRs after green CI; MEDIUM/HIGH stay with the owner). Implemented: docs only, PR open, not merged. Nothing is wired up yet.
-**Problems / stuck:** open owner questions on roles, cadence/budget, channel and a Mac read-only data snapshot. AGENTS.md still says no auto-merge; it changes in slice 1, not before.
+**Also decided 2026-12-08:** six roles (Professor teaches a broad quant curriculum), token-thrifty schedule, board moved to `docs/team/BOARD.md` (open Notion tasks/issues migrated with links; Notion = read-only archive; 15 obsolete issues proposed for closing), Mac snapshot job may run when the laptop is awake.
+**Problems / stuck:** none yet; nothing is wired up. AGENTS.md still says no auto-merge; it changes in slice 1, not before.
 **Next steps:** slice 1 = role files + `scripts/pr_risk.py` + `docs/team/LESSONS.md` + AGENTS.md/CLAUDE.md auto-merge rule; slice 2 = cloud-only orchestrator runbook; slice 3 = Reviewer/Professor scheduled tasks; slice 4 = Mac snapshot (if approved).
 **Related open issues:** PR #61 (Phase 10.0 review) awaits owner review; plus the items in the 2026-12-07 block below.
 

@@ -1,7 +1,8 @@
 # Proposal: AlgoTrader agent team ("the company")
 
-Status: DRAFT for owner review, 2026-12-08. Nothing here is wired up yet. Decided so far: **low-risk auto-merge**
-(owner, 2026-12-08). Open questions are marked **[OPEN]**; the draft uses the suggested default until the owner answers.
+Status: DRAFT for owner review, 2026-12-08. Nothing here is wired up yet. Owner decisions 2026-12-08: **low-risk auto-merge**;
+the six roles below; **token-thrifty** (§9); board = **repo file** `docs/team/BOARD.md` (Notion becomes a read-only archive);
+Mac jobs may run whenever the laptop is awake (§10).
 
 ## 1. Why change anything
 | Today | Effect |
@@ -24,9 +25,20 @@ mission, what it may write, what it must never do, and what it hands off to whom
 | **Reviewer / QA** | Reviews every PR before the owner sees it; merges LOW-risk PRs that pass the gate | PR reviews, merge of LOW PRs | Merge MEDIUM/HIGH; approve its own work | Owner (MEDIUM/HIGH), Team Lead |
 | **Quant Researcher** | Pre-registrations, statistics, experiment design, honest verdicts (the "mathematician") | `docs/PHASE_*`, `training_ground/` | Run a confirmatory test twice; change a bar after seeing numbers | Reviewer, Professor |
 | **Risk Officer** | Veto on anything that touches money paths; checks guard defaults on every run | Review comments only | Write code | Owner |
-| **Professor** | Teaches the owner one quant lesson a week, built on the project's own data and research (continues the Hawkes thread) | `docs/lessons/`, notebook | Change code or research results | Owner |
+| **Professor** | Teaches the owner a broad quant curriculum (§2a), one short lesson at a time, using the project's own data where possible | `docs/lessons/`, notebook | Change code or research results | Owner |
 
-**[OPEN]** Add, drop or rename roles.
+### 2a. Professor curriculum (living file: `docs/lessons/CURRICULUM.md`)
+Teaching style (owner preference): plain intuition first, a small numeric example, then the math; one step at a time with a
+check question; brief. Progress so far: 1 news/sentiment diffusion (done), 2 Kyle's lambda (done), 3 Hawkes (in progress:
+next = reading n from a real fit, then the Kalshi timing link). Proposed next tracks, each tied to project work:
+- **Statistics for trading:** returns and log-returns, volatility and fat tails, hypothesis tests and p-hacking, bootstrap, multiple testing (why pre-registration).
+- **Backtesting honestly:** look-ahead and survivorship bias, walk-forward, purging, overfitting (deflated Sharpe), transaction costs.
+- **Risk and sizing:** Sharpe/Sortino/drawdown, Kelly and fractional Kelly, volatility targeting (why Phase 6.6 didn't help), correlation and portfolio construction.
+- **Time series:** stationarity, autocorrelation, mean reversion vs momentum (Phase 6.7-6.9 trend filter), regime changes.
+- **Market microstructure:** order books, spreads, slippage, market impact (builds on Kyle), execution algorithms.
+- **Derivatives and prediction markets:** options payoff and Greeks basics, implied probability, Kalshi pricing and arbitrage.
+- **ML for finance:** labels and leakage, walk-forward CV, why AUC ~0.5 is normal, feature importance pitfalls.
+The Professor proposes the order; the owner can reorder any time.
 
 ## 3. Risk tiers (decides who may merge)
 Classified from the PR's changed paths; the highest tier of any file wins.
@@ -48,11 +60,13 @@ A script (`scripts/pr_risk.py`, slice 1) computes the tier, so the rule isn't le
 6. The merge is reported in that night's debrief with the PR link, so the owner can revert it.
 
 ## 5. How agents coordinate
-- **Board = Notion Sprint Board** (already exists). New fields: `Role`, `Risk`, `Next owner`. One row = one task = one branch = one PR.
+- **Board = `docs/team/BOARD.md`** in the repo (decided 2026-12-08). Why a file: every agent can read it without a connector,
+  it costs a few KB instead of tens of KB of Notion rows, changes are reviewed in PRs, and git keeps history. One row = one
+  task = one branch = one PR. Notion stays as a read-only archive (each migrated row links to its Notion page).
 - **Handoff between agents = the PR.** The author writes problem / change / evidence / limits; the Reviewer replies with
   findings; the author fixes on the same branch. No side channels.
 - **Handoff between nights = `docs/handoff.md` "Last task"** (unchanged).
-- **Owner channel:** Telegram for the nightly summary and alerts; the project chat for decisions (cards). **[OPEN]** confirm.
+- **Owner channel:** Telegram for the nightly summary and alerts; the project chat for decisions (cards).
 
 ## 6. Reviewer checklist (the "training data" for review)
 Correctness bug? Tests cover the change and would fail without it? Matches CLAUDE.md/AGENTS.md rules? Handoff + plan updated?
@@ -70,17 +84,28 @@ record why, continue.
 - Weekly scorecard in the Friday debrief: PRs opened / auto-merged / owner-merged / rejected / reverted, per role.
   Any revert of an auto-merge pauses auto-merge until the owner re-enables it.
 
-## 9. Schedule **[OPEN]** cadence and budget
-Default: keep the current overnight slots (lead 23:12, work 23:28 + 00:28, debrief 01:22 Berlin), plus a 01:00 Reviewer pass
-and a weekly Professor lesson (Sunday 23:40). The CariGaji window (02:00-16:00) and the owner's window (19:30-23:00) stay free.
+## 9. Schedule and token budget (owner: "don't run out of tokens easily")
+Same overnight window, fewer and leaner runs:
+| Slot (Berlin) | Run | Model | Cap |
+|---|---|---|---|
+| 23:12 | Team Lead: plan ≤3 tasks into BOARD.md + Telegram brief | smaller model (Sonnet) | short; reads BOARD + handoff block only |
+| 23:28 | Engineer/Researcher work session (one session, plays the role per task) | default | ≤3 tasks; stop at the first blocker |
+| 00:28 | Reviewer pass: review new PRs, auto-merge LOW ones that pass §4 | smaller model | review only, no new features |
+| 01:22 | Debrief: overwrite handoff block + Telegram summary | smaller model | no Notion, no long reads |
+| Sun 23:40 | Professor: next lesson draft into `docs/lessons/` | default | one lesson |
+Token rules: read the handoff "Last task" block and BOARD.md, not the whole history; no per-night Notion rows; short
+role prompts (≤60 lines each); subagents only when a task truly splits; skip the night if BOARD has nothing `ready`.
+The CariGaji window (02:00-16:00) and the owner's window (19:30-23:00) stay free.
 
-## 10. Mac data **[OPEN]**
-Proposal: a small launchd job pushes a daily read-only JSON snapshot (news counts, shadow ledger, paper status, collector
-health; no keys, no raw DBs) to a private `data-snapshots` branch, so cloud roles can plan with real numbers.
+## 10. Mac data (approved: run whenever the laptop is awake)
+A small launchd job (hourly while awake, runs at most once a day) pushes a read-only JSON snapshot (news counts by source and
+timestamp quality, Kalshi collector status, shadow ledger, paper account summary, collector health; no keys, no raw DBs) to a
+`data-snapshots` branch, so cloud roles can plan with real numbers. NEEDS MAC tasks still need the owner's machine.
 
 ## 11. Rollout (each slice its own PR)
-1. Role files + `scripts/pr_risk.py` + LESSONS.md + AGENTS.md/CLAUDE.md update for low-risk auto-merge; regenerate `.github/agents`.
-2. Rewrite the orchestrator runbook for the cloud only (drop the Mac/launch-date parts); point the scheduled tasks at it.
+0. (this PR) Board file migrated from Notion: `docs/team/BOARD.md`, `DONE.md`, `LESSONS.md`.
+1. Role files + `scripts/pr_risk.py` + AGENTS.md/CLAUDE.md update for low-risk auto-merge + `docs/lessons/CURRICULUM.md`; regenerate `.github/agents`.
+2. Rewrite the orchestrator runbook for the cloud only and the file board (drop Notion/Mac/launch-date parts); replace the scheduled tasks per §9.
 3. Add the Reviewer and Professor scheduled tasks.
 4. Mac snapshot job (if approved).
 5. After 2 weeks: review the scorecard together and adjust the tiers.
