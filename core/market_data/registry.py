@@ -130,10 +130,10 @@ _DEFAULT_LOCK = threading.Lock()
 
 def build_default_chains() -> Dict[str, List[MarketDataProvider]]:
     """Free sources only (owner decision 2026-12-08). Keyed sources (Alpaca, Finnhub, IBKR) join the chains in S3/S5."""
-    from core.market_data.providers.binance import BinanceProvider
+    from core.market_data.providers.binance import BinanceProvider, vision_provider
     from core.market_data.providers.yahoo import YahooProvider
-    binance, yahoo = BinanceProvider(), YahooProvider()
-    return {"crypto": [binance, yahoo], "stock": [yahoo], "etf": [yahoo], "index": [yahoo], "future": [yahoo], "fx": [yahoo]}
+    binance, vision, yahoo = BinanceProvider(), vision_provider(), YahooProvider()
+    return {"crypto": [binance, vision, yahoo], "stock": [yahoo], "etf": [yahoo], "index": [yahoo], "future": [yahoo], "fx": [yahoo]}
 
 
 def default_market_data() -> MarketData:

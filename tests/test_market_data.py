@@ -10,6 +10,7 @@ from core.market_data.aggregator import bucket_start_ms
 from core.market_data.providers.binance import BinanceProvider
 from core.market_data.providers.yahoo import YahooProvider, yahoo_symbol
 from core.news_health import SourceHealthRegistry
+from core.kline_cache import fetch_range_http as REAL_FETCH_RANGE   # bound before conftest swaps it out
 
 NOW = 1_765_000_000.0          # fixed clock (2025-12-06), seconds
 
@@ -291,4 +292,31 @@ def test_default_chains_cover_every_kind():
     from core.market_data.registry import build_default_chains
     chains = build_default_chains()
     assert {"crypto", "stock", "etf", "index", "future", "fx"} <= set(chains)
-    assert [p.name for p in chains["crypto"]] == ["binance", "yahoo"]
+    assert [p.name for p in chains["crypto"]] == ["binance", "binance_vision", "yahoo"]
+
+
+def test_vision_provider_uses_mirror_host_for_quotes_and_bars(monkeypatch):
+    from core.market_data.providers import binance as mod
+    sess = Session(Resp(200, {"price": "1.5"}))
+    p = mod.vision_provider(session=sess, clock=lambda: NOW)
+    assert p.name == "binance_vision" and p.get_quote("ETHUSDT").source == "binance_vision"
+    assert sess.calls[0][0] == "https://data-api.binance.vision/api/v3/ticker/price"
+    urls = []
+    monkeypatch.setattr(mod.kline_cache, "fetch_range_http", lambda s, i, a, b, url: urls.append(url) or [])
+
+    def klines(symbol, interval, start, end, fetch=None):
+        fetch(symbol, interval, start, end)
+        return frame(1)
+    mod.vision_provider(klines=klines, clock=lambda: NOW).get_bars("ETHUSDT", "1h", 1)
+    assert urls == ["https://data-api.binance.vision/api/v3/klines"]
+
+
+def test_kline_fetch_accepts_alternate_url():
+    seen = []
+
+    class R:
+        status_code = 200
+        def raise_for_status(self): pass
+        def json(self): return [[0, "1", "2", "0.5", "1.5", "10"]]
+    rows = REAL_FETCH_RANGE("BTCUSDT", "1m", 0, 60_000, get=lambda u, **k: seen.append(u) or R(), url="https://x/api/v3/klines")
+    assert seen == ["https://x/api/v3/klines"] and rows[0][0] == 0
