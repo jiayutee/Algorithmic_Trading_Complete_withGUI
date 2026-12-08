@@ -3,3 +3,4 @@ One line per lesson: `date · role · rule (and why) · source PR`. Every role r
 
 2026-12-08 · all · Never append to a long running note; overwrite a short status instead (old Notion rows grew to 5-10 KB and were re-read every night) · #62
 2026-12-08 · all · Never spend money without the owner's explicit OK: no paid APIs or services, no extra/overage usage; subscription tokens only (owner rule) · #66
+2026-12-08 · engineer, researcher · In the cloud, api.binance.com is geo-blocked (HTTP 451): use data-api.binance.vision (same /api/v3 market-data endpoints: klines incl. taker-buy volume, aggTrades) and data.binance.vision (daily zip archives); both allowed in the Default cloud environment, free, no key · #66
