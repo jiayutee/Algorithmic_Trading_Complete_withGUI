@@ -38,6 +38,18 @@ Licence and release data from npm/PyPI registries and the GitHub pages. "Fit" = 
 | (alt.) KLineChart | `klinecharts` 10.1 (JS, built-in indicators + drawing tools, zero deps) | Apache-2.0 | 2026-11-16 | Same embedding as lightweight-charts | **Backup chart engine** |
 | (alt.) ccxt | Unified API for ~100 exchanges, REST + WebSocket (pro is now in the free package) | MIT | 4.5.96, 2026-12-04, already in requirements | Crypto fallbacks with no keys | **Crypto fallback providers** |
 
+### 2a. Licence decision (owner, 2026-12-08): the app stays private
+So GPL/AGPL code may be used where it is better than ours; every such component is listed in `THIRD_PARTY_LICENSES.md`
+(obligations if the app is ever sold or shared). Re-weighed:
+- **Pine scripts:** OpenPineScript (GPL, Pine v1–v6, ~4,400 tests) is now the **first choice for Pine compatibility**, run
+  in the chart page (it emits JS) or in a Node subprocess; PyneCore (Apache-2.0, Python) stays the option for running Pine-style
+  strategies inside Python backtests. S6 compares both on a few real scripts; PineTS (AGPL) only if both fall short.
+- **Order-flow views** (footprint, TPO, volume profile): open-source-tradingview (AGPL, Python) is a code reference for S4,
+  next to our `core/order_flow_data.py`. Its installer is still not to be run.
+- **Unchanged:** lightweight-charts primary and KLineChart backup (both better maintained than TradeX-chart, whose last
+  release is 2025-10); DegenView stays standalone (Rust app, nothing to import into Python); Wickline (MIT) stays the main
+  code reference.
+
 ## 3. Proposed architecture (adapted to this repo, no new framework)
 
 ```

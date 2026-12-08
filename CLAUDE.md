@@ -173,6 +173,7 @@ so nothing can route around it). **By default all live orders are blocked.** Env
 
 ## Coding Rules
 - **No `.env` in commits** — always check `git status` before committing
+- Licences: the app is private (owner, 2026-12-08), so GPL/AGPL code may be used, but every vendored/copied third-party component gets a row in `THIRD_PARTY_LICENSES.md`. If the owner ever mentions selling or sharing the app, remind them of that file first.
 - Run `~/miniconda3/bin/python3 -m pytest --ignore=test_gui.py -q` after every code change
 - Import `QtWebEngineWidgets` before `QApplication` in app.py (Qt ordering requirement)
 - OpenBB tests use `pytest.importorskip` — they skip gracefully if openbb not installed
