@@ -1,6 +1,6 @@
 # Unified market data and live charting — Phase 0 proposal (2026-12-08)
 
-Status: **proposal, awaiting owner OK**. Nothing here is implemented. Board row: T11.
+Status: **owner OK 2026-12-08 (start on free data)**. S1 implemented in PR #64 (not merged). Board row: T11.
 Owner ask (2026-12-08): replace the laggy, not-live price charts with one market data provider that covers stocks, crypto,
 forex, futures and options, with fallbacks if one source fails, plus charting, custom scripts, backtesting and paper/live
 execution. Live trading stays disabled behind `brokers/execution_guard.py` throughout.

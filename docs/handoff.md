@@ -2,7 +2,17 @@
 
 Read this first. After every task, **overwrite the "Last task" block** (keep it under ~25 lines), then move the old block into the log below. Distinguish implemented, tested, merged and deployed. Plan and notebook: [CONTINUATION_PLAN.md](CONTINUATION_PLAN.md), [algotrader_notebook.html](algotrader_notebook.html).
 
-## Last task — 2026-12-08 — Unified market data + live charts: Phase 0 proposal
+## Last task — 2026-12-08 — Unified market data (T11): Phase 0 proposal + slice S1
+**Current task:** one market data provider for all asset classes with fallbacks, replacing laggy/not-live charts. Plan: `docs/proposals/unified_market_data.md` (owner OK'd 2026-12-08: "S1 on free data").
+**Finished (implemented + tested, NOT merged, NOT used by any UI yet):** `core/market_data/` = models (Bar, Quote, BarsResult, QuoteResult), provider contract, `MarketData` registry (ordered fallback chain per asset kind; per-provider circuit breaker reusing `news_health.SourceHealthRegistry`; empty answers don't open the circuit; stale crypto quotes >60 s fall through; every step recorded in `attempts`), aggregator (any interval incl. 45m/3h/2d, epoch/Monday-aligned buckets, trade->bar builder that never rewrites closed bars), providers Binance (kline cache + ticker) and Yahoo (chart API; futures flagged delayed). Default chains: crypto binance->yahoo; stock/etf/index/fx/future yahoo.
+**Tests:** `tests/test_market_data.py` 41 passed (network-free). Full suite in cloud (py3.13, CI deps): 1837 passed, 13 skipped.
+**Problems / stuck:** Yahoo frames stay exchange-local time (BarsResult.index_tz says so); UTC normalisation comes with the hub. Not run against live Binance/Yahoo (cloud blocks them) — check on the Mac: `python -c "from core.market_data import default_market_data as d; print(d().get_quote('BTCUSDT'))"`.
+**Next steps:** S2 = local stream hub + shared lightweight-charts page (vendored, attribution kept), Dash beta tab + desktop view behind a setting.
+**Related open issues:** PR #61 awaits owner; board T5 (desktop chart freeze, same root cause as the temp-file redraw).
+
+## Log of earlier tasks (newest entries are at the bottom)
+
+## Previous — 2026-12-08 — Unified market data + live charts: Phase 0 proposal
 **Current task:** owner asked to replace the laggy, not-live charts with one market data provider for stocks, crypto, FX, futures, options, with fallbacks, plus charting, scripts, backtesting, paper/live execution. Board T11.
 **Finished:** audit + repo comparison + architecture in `docs/proposals/unified_market_data.md`. Docs only; nothing implemented.
 **Key findings:** desktop lag = full Plotly HTML (plotly.js embedded) rewritten to a temp file and reloaded per update; live candles built from order-book mid, no volume; Dash moves only a dot every 1.5 s; only Binance crypto streams; four separate price paths disagree (chart, live tick, watchlist, paper marking).
@@ -10,8 +20,6 @@ Read this first. After every task, **overwrite the "Last task" block** (keep it 
 **Problems / stuck:** waiting on owner OK; free live stock/futures data is limited (IEX/Finnhub/Yahoo delayed); cloud cannot reach Binance/Yahoo, so live checks need the Mac.
 **Next steps:** S1 = `core/market_data` core + Binance/Yahoo providers + tests (MEDIUM). Then S2 hub + chart page.
 **Related open issues:** PR #61 awaits owner review; board I7 (OpenBB), T5 (desktop chart freeze, likely same cause as A1).
-
-## Log of earlier tasks (newest entries are at the bottom)
 
 ## Previous — 2026-12-08 — Agent team live (PR #62 merged, scheduled tasks switched)
 **Current task:** autonomous agent team. Design `docs/proposals/agent_team.md`, training guide `docs/proposals/training_your_agents.md`.

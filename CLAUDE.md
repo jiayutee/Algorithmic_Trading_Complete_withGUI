@@ -24,6 +24,7 @@ dash_app/
   callbacks.py            # All Dash callbacks (chart load, live price, orders, backtest, news)
 core/
   data_loader.py          # OpenBB first, Yahoo/Binance fallback
+  market_data/            # T11 unified provider: fallback chain per asset kind + circuit breaker, any-interval resampling (S1; no UI uses it yet)
   news_pipeline.py        # DuckDuckGo → OpenBB → GDELT
   news_sources.py         # OpenBBNewsSource, RSSSource, GDELTSource
   backtester.py           # backtrader engine, pyfolio reports
