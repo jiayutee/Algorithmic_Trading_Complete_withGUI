@@ -24,12 +24,13 @@ Licence and release data from npm/PyPI registries and the GitHub pages. "Fit" = 
 | Named | What it actually is | Licence | Activity | Fit | Verdict |
 |---|---|---|---|---|---|
 | lightweight charts | TradingView `lightweight-charts` 5.3.0 (JS, canvas, tiny) | Apache-2.0, **attribution required** (keep its logo link/NOTICE) | v5.3.0 2026-11-10 | Excellent: one HTML page works in QWebEngineView and Dash; `series.update()` = true live candles | **Primary chart engine** |
-| tradex | `tradex-chart` 0.158 (JS web component, indicators, drawing) | **GPL-3.0** | last npm 2025-10 | Good features, but GPL would bind our code | Reference only |
-| opercharts | No such repo. Closest: `dylanpersonguy/OpenCharts` (React app on lightweight-charts, CCXT/Alpaca, Pine transpiler) | MIT | 19 commits, early stage | Different stack (Next/React); ideas only | Ideas only |
-| wickline | No such repo. Closest: `wick-charts` (`@wick-charts/react` 0.9) | MIT | active (2026-12-04), small user base | Young, React-first | Skip |
+| tradex | `tradex-chart` 0.158 (JS web component, indicators, drawing). Not the same as `saifullahshafin/open-source-tradingview`, which calls itself TradeX (row below) | **GPL-3.0** | last npm 2025-10 | Good features, but GPL would bind our code | Reference only |
+| opercharts | `dylanpersonguy/OpenCharts` (link from owner): React 19 + Vite app on lightweight-charts 4, CCXT/Alpaca adapters, Pine transpiler, paper engine | MIT | 479 stars, 19 commits, early stage; bundled Binance data + simulated live feed, synthetic order book | Different stack (React SPA); validates the lightweight-charts choice | Ideas only |
+| wickline | `keptaduona/wickline` (link from owner): Electron desktop app on lightweight-charts; live crypto/stocks/ETF/FX/futures, 100 indicators, option chains + greeks, JS scripts in a sandboxed Web Worker, backtests, paper trading | MIT | 463 stars, 128 commits, pre-1.0 (0.1.x) | Closest match to the ask and the same chart engine we picked. Data mostly from unofficial endpoints (Yahoo, Nasdaq, exchange APIs). Unsigned binaries; README tells users to strip macOS quarantine (`xattr -cr`), so don't install the binary, read the source | **Best reference.** MIT lets us borrow code with notice (e.g. Greeks, indicator maths, worker sandbox pattern) |
 | tickview | No such repo found. Closest: `@dmidz/tickschart` (small hobby lib) | - | - | - | Skip |
-| degenview | No such repo found (only TradingView DEGEN-token pages) | - | - | - | Skip; please send the URL if you have one |
+| degenview | `degenview/degenview` (link from owner): Rust desktop app (macOS/Win/Linux): crypto incl. perps, US stocks (Yahoo, Alpaca opt.), FX via Oanda, Polymarket/Kalshi; 18 chart types, 80+ drawings, local Pine v6 with debugger, paper trading, alerts, local MCP server | **GPL-3.0** | 315 stars, 3,767 commits, tagged releases, Homebrew cask; most mature of the four | Rust + GPL: can't embed in our Python code without GPL-ing it. Fine to **run side by side** as a standalone charting app | Use standalone if wanted; don't integrate |
 | openpinescript | `be-thomas/OpenPineScript`: Pine v1–v6 → JS transpiler, ~4,400 tests, single author, no PRs | **GPL-3.0** | active, 97 stars | Would bind our code; JS not Python | Optional external tool only |
+| (owner link) open-source-tradingview | `saifullahshafin/open-source-tradingview` (self-named "TradeX"): Python local server + browser app, three engines (Vela, lightweight-charts, KLineChart Pro), Pine editor, order-flow (footprint, TPO), optional MT5 | **AGPL-3.0** (+ bundled AGPL PineTS) | 160 stars, 35 commits, early (Pine conversions unverified) | Same Python+browser shape as ours, but AGPL; install is an unpinned `curl \| sh` / `irm \| iex` that also fetches MT5 and asks for MT5 credentials | Reference only; don't run its installer |
 | (alt.) PyneCore | Python Pine-like runtime, `pynesys-pynecore` 6.16 | Apache-2.0 | 2026-12-07 | Python, same language as our backend | **Candidate for Pine-style scripts** (slice S6) |
 | (alt.) PineTS | Pine-like JS runtime (LuxAlgo) | **AGPL-3.0** | 2026-10 | Licence too strong | Skip |
 | quantconnectlean | QuantConnect LEAN engine (C# + Python algos, Docker CLI) | Apache-2.0 | very active, ~23k stars | Huge, .NET + Docker, own data format; duplicates backtrader + NautilusTrader | Reference only |
@@ -99,11 +100,11 @@ JS file. `alpaca-py`/`finnhub-python` (Apache-2.0) only if you want those keys i
 1. Truly live stock/futures data is not free. Free paths: Alpaca IEX (partial volume), Finnhub free WS, Yahoo (delayed/rate-limited).
    Real consolidated stock or CME futures data needs a paid feed (e.g. IBKR market-data subscription). OK to start free?
 2. The cloud container cannot reach Binance or Yahoo, so live checks run on your Mac; cloud tests use fakes.
-3. "degenview", "wickline", "tickview", "opercharts" were not found as named; send links if you meant specific repos.
+3. Owner sent links 2026-12-08 for degenview, wickline, opercharts (= OpenCharts) and open-source-tradingview; all four reviewed above. They don't change the plan: the two most complete ones (Wickline, MIT; DegenView, GPL) confirm the lightweight-charts + multi-source design. Wickline is the code reference for S4–S6. "tickview" is still not found.
 4. Make the new chart the default only after you have used it (S2–S4).
 
 Sources: [lightweight-charts](https://github.com/tradingview/lightweight-charts), [TradeX-chart](https://github.com/tradex-app/TradeX-chart),
-[OpenCharts](https://github.com/dylanpersonguy/OpenCharts), [wick-charts](https://alternativeto.net/software/wick-charts/about/),
+[OpenCharts](https://github.com/dylanpersonguy/OpenCharts), [Wickline](https://github.com/keptaduona/wickline), [DegenView](https://github.com/degenview/degenview), [open-source-tradingview](https://github.com/saifullahshafin/open-source-tradingview),
 [OpenPineScript](https://github.com/be-thomas/OpenPineScript), [PyneCore](https://pypi.org/project/pynesys-pynecore/),
 [PineTS](https://github.com/QuantForgeOrg/PineTS), [LEAN](https://github.com/QuantConnect/Lean), [StockSharp](https://github.com/StockSharp/StockSharp),
 [KLineChart](https://github.com/klinecharts/KLineChart), [ccxt](https://github.com/ccxt/ccxt); npm/PyPI registry metadata 2026-12-08.
