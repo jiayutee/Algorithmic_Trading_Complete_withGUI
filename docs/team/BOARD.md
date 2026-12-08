@@ -36,17 +36,7 @@ Moving a row to Done = delete it and add one line to `docs/team/DONE.md` (date, 
 | I9 | Test gap: tz-naive price index path in news merge; `interval_to_pandas_freq` untested | Low | Engineer | LOW | Two small tests; good first auto-merge task | [row](https://app.notion.com/p/3b2d2ab050d981809299dc86f415dee5) |
 | I10 | Chart temp-file render + DataLoadWorker have no automated tests | Low | Engineer | LOW | Offscreen Qt test (skips in CI) | [row](https://app.notion.com/p/3b2d2ab050d98120a18fd4f6d7c13b76) |
 
-## Proposed to close (obsolete since the move to cloud scheduling, 2026-12-07); owner confirms
-Mac-sleep lost overnight cycles ([Day 148](https://app.notion.com/p/421d2ab050d981c594f4f51b247ffd87), [141](https://app.notion.com/p/41ad2ab050d981a880e5f2b7428446c9),
-[135](https://app.notion.com/p/415d2ab050d981deb589d6abd9ae4287), [134 race](https://app.notion.com/p/412d2ab050d981f5bf40e28d0894314f),
-[123/124](https://app.notion.com/p/408d2ab050d981b89cfed405c9b47540), [93 race](https://app.notion.com/p/3e9d2ab050d981e992fac99fbc8c8cca),
-[Day 58](https://app.notion.com/p/3c6d2ab050d981488b31d6fcef296fd7), [4-night silence](https://app.notion.com/p/3cad2ab050d981748423c343ed3a0434));
-[Telegram .env denial](https://app.notion.com/p/3e2d2ab050d98105bedacbb5e56e07a2) (cloud has the keys);
-[Telegram 11-20 outage](https://app.notion.com/p/41fd2ab050d981fbaa6eeba58c9e624d) (transient);
-[stale day counter](https://app.notion.com/p/415d2ab050d981f1864aca149c91aa77) (fixed in CLAUDE.md);
-[stale Sprint row](https://app.notion.com/p/3bcd2ab050d981e8942bc6b64f0816e7).
-Still needs an owner action, then close: [hung zsh pid 24495](https://app.notion.com/p/420d2ab050d9810bbe1ecbfddfc0ebf4) (`kill 24495` on the Mac, if still alive);
-[Telegram listener errors](https://app.notion.com/p/3bed2ab050d981f790faf27c6b978fb9) (check the listener log once).
+14 obsolete Mac-era issues were closed in Notion on 2026-12-08 at the owner's request (Solution field says why).
 
 ## Nightly log
 The Daily Log moves to the "Last task" block in `docs/handoff.md` (current state) and Telegram (the nightly summary).
