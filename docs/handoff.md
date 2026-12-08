@@ -2,14 +2,13 @@
 
 Read this first. After every task, **overwrite the "Last task" block** (keep it under ~25 lines), then move the old block into the log below. Distinguish implemented, tested, merged and deployed. Plan and notebook: [CONTINUATION_PLAN.md](CONTINUATION_PLAN.md), [algotrader_notebook.html](algotrader_notebook.html).
 
-## Last task — 2026-12-07 — Review of the Phase 10.0 pre-registration (PR #56); work moved to a Claude project
-**Current task:** Work from the local "Algo_Trading_Codebase review and cleanup" sessions continues in a claude.ai project thread. First item: the PR #56 review that was never delivered.
-**Finished:** Review written: [phase-10-0-prereg-review-2026-12-07.md](artifacts/phase-10-0-prereg-review-2026-12-07.md). Docs only, no code changed, no real data read. PR #56 was already merged (2026-11-22) and approved, so this is a post-merge review.
-**Problems / stuck:** Two issues should be fixed before slice 2 runs: (1) most news timestamps are fetch times, not publication times, and rule 1 does not filter them; (2) `diffusion_verdict` picks the best kernel on the holdout and then tests it on the same holdout. Smaller: the placebo passes easily with a small sample; long horizons dominate the fit.
-**Follow-up the same day (owner approved):** dated amendment 2026-12-07 added to the pre-registration, and `core/diffusion_sentiment.py` changed to match: fetch-time (sub-second) timestamps dropped by default with counts in `Events.dropped`, best kernel chosen on fit-set MSE, pre-event slope and pre/post ratio reported. 2 new tests; `tests/test_diffusion_sentiment.py` 27 passed (cloud container; full suite not runnable there, CI covers it). Implemented and tested, not merged.
-**Orchestrator moved to the cloud (owner approved 2026-12-07):** project scheduled tasks for brief 23:12, work-loop 23:28/00:28, debrief 01:22 Berlin; Telegram verified from the cloud; CLAUDE.md updated. The Mac's 23:05/23:20/00:20/01:00 tasks still need to be switched off by the owner.
-**Next steps:** owner reviews PR #61. Slice 2 (one real run) only after it merges; expect INSUFFICIENT DATA under the strict timestamp rule. The 200-event bar stays.
-**Related open issues:** unchanged from the previous block below (sample size, shadow ledger launchd job not installed, paper runner on old main, Kalshi exit code 3 after sleep, branch protection not configured).
+## Last task — 2026-12-08 — Phase 10.0 review, dated amendment and code fix (PR #61, brought up to date with main)
+**Current task:** Phase 10.0 news diffusion. PR #61 = post-merge review of the pre-registration (PR #56) + the owner-approved dated amendment 2026-12-07 + matching code.
+**Finished (implemented, tested, not merged):** review [phase-10-0-prereg-review-2026-12-07.md](artifacts/phase-10-0-prereg-review-2026-12-07.md); amendment in `docs/PHASE_10_0_PREREGISTRATION.md`; `core/diffusion_sentiment.py`: fetch-time (sub-second) timestamps dropped by default (counts in `Events.dropped`, lenient count descriptive only), best kernel chosen on fit-set MSE, pre-event slope and pre/post ratio reported. 2 new tests; `tests/test_diffusion_sentiment.py` 27 passed; CI green before the merge of main. 2026-12-08: merged origin/main (agent team, PR #62) into the branch; conflicts were docs only (CLAUDE.md schedule text, this file).
+**Problems / stuck:** sample size. Strict timestamp rule: 101 events / 19 holdout on 2026-12-06, far below the 200 bar, so slice 2 will be INSUFFICIENT DATA for some time.
+**Next steps:** owner reviews/merges PR #61 (MEDIUM: touches core code). Then slice 2 (one real run) only after a recount shows >= 200 strict holdout events. Never lower the bar.
+**Related open issues:** see BOARD.md and the agent-team block below.
+
 
 ## Log of earlier tasks (newest entries are at the bottom)
 
@@ -139,9 +138,31 @@ Implemented and tested (21 tests, synthetic data only): `core/diffusion_sentimen
 ## 2026-11-23 addendum — PR #59 CI fix (timestamp resolution)
 CI (Python 3.11, pandas 3.1.1) failed 2 diffusion tests while local runs (pandas 2.3.3) passed. Cause: `Events.day` divided `.asi8` by a nanosecond constant; pandas 3 stores these timestamps in microseconds, so every event landed on "day 0" and the day-block bootstrap collapsed to one block (zero-width intervals, so the placebo check failed). Fixed by computing whole UTC days via Timedelta division, which works at any resolution; regression test covers s/ms/us/ns. No pre-registered threshold or tolerance was changed. Reproduced locally by converting event times to microseconds (same error, same best_params as CI). Full suite passed locally (1795 passed, 1 skipped, Python 3.9 env); CI on the new head still to be confirmed.
 
-## 2026-12-07 log — Phase 10.0 slice 1 merged; handoff file restructured
+## Older log — 2026-12-07
+
+### Last task — 2026-12-07 — Phase 10.0 news diffusion (slice 1 merged); handoff file restructured
 **Current task:** Phase 10.0, how news sentiment gets priced in over time (`docs/PHASE_10_0_PREREGISTRATION.md`, approved 2026-11-22). Slice 2 (ONE real-data run) is not started.
 **Finished (merged to main):** #56 pre-registration draft; #58 owner approval recorded; #59 slice 1 synthetic harness `core/diffusion_sentiment.py` + tests (planted-signal recovery, noise false-positive rate, placebo, look-ahead check; also fixed a pandas 3 timestamp-resolution bug that broke the day-block bootstrap on CI); #57 Yahoo-search fallback so news carries dated headlines again. This PR: `CODEX_HANDOFF.md` renamed to `handoff.md` with this block.
 **Problems / stuck:** (1) Sample size: read-only count of the news store (2026-12-06) gives 436 de-clustered events, 180 in the 40% holdout, below the pre-registered 200, so a run today ends INSUFFICIENT DATA. (2) Timestamp quality: 4,702 of 5,408 rows since 09-01 have microsecond-precision `datetime_utc`, the collector's fetch-time pattern; only 706 look like real publication times (strict view: 101 events, 19 in the holdout). `pub_time_is_fetch_time` is 0 on every row, so it does not catch this. The reaction model needs true publication time. (3) The decay parameter tau is weakly identified (single samples can miss by ~30%; the median over seeds is unbiased).
 **Next steps:** (a) check whether #57 now yields whole-second source timestamps in new rows; (b) re-count in about two weeks (lenient count reaches 200 holdout events around 2026-12-20 at ~4.6 events/day); (c) if only whole-second rows count, write that rule as a dated amendment BEFORE the run, never after seeing numbers; (d) then slice 2 once, then slice 3 (teaching doc and plot). Never lower the 200 bar.
 **Related open issues:** shadow ledger (`python -m core.portfolio_shadow update`) started 2026-11-15, daily launchd job NOT installed, no conclusion before 180 forward days; paper runner last restarted 2026-10-14, so it does not run newer main; desktop "Older" button unverified on a real display; GitHub branch protection not configured; Kalshi collector exit code 3 after sleep; Kalshi 9.2 and Phase 4.3 hold decisions are the owner's; Hawkes lesson continues in the notebook (artifact v16): numerical fitting and the Kalshi timing link are next.
+
+## Older log — 2026-12-08
+
+### Last task — 2026-12-08 — Agent team ("company") design proposal
+**Current task:** design an autonomous agent team (Team Lead, Engineer, Reviewer/QA, Quant Researcher, Risk Officer, Professor) and a guide for training it. Proposal only: `docs/proposals/agent_team.md`, `docs/proposals/training_your_agents.md`.
+**Finished:** assessment of the current setup (owner is the only reviewer; file-area specialists with stale paths; orchestrator runbook still Mac/launch-date based and overridden by cloud task prompts; hand-copied `.claude/agents`; no feedback loop). Owner decision 2026-12-08: **low-risk auto-merge** (Reviewer may merge LOW-tier PRs after green CI; MEDIUM/HIGH stay with the owner). Implemented: docs only, PR open, not merged. Nothing is wired up yet.
+**Also decided 2026-12-08:** six roles (Professor teaches a broad quant curriculum), token-thrifty schedule, board moved to `docs/team/BOARD.md` (open Notion tasks/issues migrated with links; Notion = read-only archive; 15 obsolete issues proposed for closing), Mac snapshot job may run when the laptop is awake.
+**Slice 1 (same PR):** six role files in `.claude/agents/` (team-lead, engineer, reviewer, quant-researcher, risk-officer, professor), `scripts/pr_risk.py` + `tests/test_pr_risk.py` (9 passed), `docs/lessons/CURRICULUM.md`, AGENTS.md/CLAUDE.md auto-merge exception for LOW tier. Implemented and tested; not merged; scheduled tasks NOT yet switched (they still use the old runbook and Notion).
+**Problems / stuck:** branch protection on main is not configured (BOARD T10), so auto-merge relies on the Reviewer checking CI itself. AGENTS.md still says no auto-merge; it changes in slice 1, not before.
+**Next steps:** slice 2 = cloud-only orchestrator runbook; slice 3 = Reviewer/Professor scheduled tasks; slice 4 = Mac snapshot (if approved).
+**Related open issues:** PR #61 (Phase 10.0 review) awaits owner review; plus the items in the 2026-12-07 block below.
+
+## Older log — 2026-12-08 (agent team live)
+
+### Last task — 2026-12-08 — Agent team live (PR #62 merged, scheduled tasks switched)
+**Current task:** autonomous agent team. Design `docs/proposals/agent_team.md`, training guide `docs/proposals/training_your_agents.md`.
+**Finished:** PR #62 merged 2026-12-08 by the owner: roles in `.claude/agents/` (team-lead, engineer, reviewer, quant-researcher, risk-officer, professor), `scripts/pr_risk.py` (+9 tests), file board `docs/team/BOARD.md` (+ DONE.md, LESSONS.md; Notion = read-only archive), `docs/lessons/CURRICULUM.md`, LOW-tier auto-merge rule in AGENTS.md/CLAUDE.md. **Deployed:** the old Notion-based cloud tasks were deleted and replaced (Berlin): lead brief 23:12, work session 23:28, reviewer pass 00:28 (may merge LOW PRs), lead debrief 01:22, Professor Sundays 23:41. All PR-only; live trading untouched.
+**Problems / stuck:** first night of the new setup (2026-12-08) started without a lead brief (it had already run the old way at 23:12); the work session falls back to `ready` rows. Branch protection on main is still off (BOARD T10). Models were not changed (still default). `.github/agents/orchestrator.agent.md` and the old file specialists are now unused but not removed.
+**Next steps:** watch the first 2-3 nights; owner closes the 15 obsolete Notion issues listed in BOARD.md; slice 3 = Mac snapshot job (runs when the laptop is awake); after ~2 weeks review the scorecard and the tiers.
+**Related open issues:** PR #61 (Phase 10.0 review) awaits the owner; owner decisions on BOARD T5-T10.
