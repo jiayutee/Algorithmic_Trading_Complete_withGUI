@@ -11,7 +11,9 @@ of things that go wrong when several tools share one folder. If the two ever dis
 - **Never commit secrets.** `.env` and `config/settings.py` hold real keys and are git-ignored. Run `git status` before every commit.
 - **Never push to `main` unless the owner explicitly asks in that message.** Use a branch and a pull request.
   This also applies to the overnight orchestrator and its specialists: there is no scheduled-run exception.
-  Open a PR against `main` after local tests; wait for CI and owner review. Do not auto-merge or enable auto-merge without explicit owner authorization.
+  Open a PR against `main` after local tests; wait for CI and owner review. **One exception (owner decision 2026-12-08):** the Reviewer
+  agent may merge a PR that `scripts/pr_risk.py` rates LOW (docs except pre-registrations, tests, UI) once CI is green on its latest
+  head and a different session has approved it (`.claude/agents/reviewer.md`). MEDIUM and HIGH PRs are merged only by the owner.
 - **Never stop, restart or reconfigure the background jobs** (below) without asking, and never `flatten`/`halt` the paper account as a test.
 - **Never claim a trading edge.** Nothing tested so far beats buy-and-hold on risk-adjusted return (Phases 6.5–6.9). Report results as they are.
 
@@ -23,6 +25,9 @@ of things that go wrong when several tools share one folder. If the two ever dis
 - Git-ignored files (`.env`, `config/settings.py`) do not exist in new worktrees; copy `config/settings.py` in if a test needs `import app`.
 
 ## Handing work between tools
+- The agent team (roles in `.claude/agents/`: team-lead, engineer, reviewer, quant-researcher, risk-officer, professor) works from
+  `docs/team/BOARD.md` (task board; Notion is a read-only archive since 2026-12-08) and records lessons in `docs/team/LESSONS.md`.
+  Design: `docs/proposals/agent_team.md`. How to train the team: `docs/proposals/training_your_agents.md`.
 - Each slice of work leaves a trail: update the **handoff and plan** (`docs/handoff.md`, `docs/CONTINUATION_PLAN.md`),
   the notebook, the Notion Sprint Board task, and the PR description. Say exactly what was tested and what remains. Never mark a whole phase done for a diagnostic-only change.
 - Before starting, read the newest handoff and the open PRs (`gh pr list` or the GitHub page) so you do not redo or collide with someone else's slice.

@@ -103,8 +103,8 @@ timestamp quality, Kalshi collector status, shadow ledger, paper account summary
 `data-snapshots` branch, so cloud roles can plan with real numbers. NEEDS MAC tasks still need the owner's machine.
 
 ## 11. Rollout (each slice its own PR)
-0. (this PR) Board file migrated from Notion: `docs/team/BOARD.md`, `DONE.md`, `LESSONS.md`.
-1. Role files + `scripts/pr_risk.py` + AGENTS.md/CLAUDE.md update for low-risk auto-merge + `docs/lessons/CURRICULUM.md`; regenerate `.github/agents`.
+0. (PR #62) Board file migrated from Notion: `docs/team/BOARD.md`, `DONE.md`, `LESSONS.md`.
+1. (PR #62) Role files + `scripts/pr_risk.py` + AGENTS.md/CLAUDE.md update for low-risk auto-merge + `docs/lessons/CURRICULUM.md`; regenerate `.github/agents`.
 2. Rewrite the orchestrator runbook for the cloud only and the file board (drop Notion/Mac/launch-date parts); replace the scheduled tasks per §9.
 3. Add the Reviewer and Professor scheduled tasks.
 4. Mac snapshot job (if approved).
