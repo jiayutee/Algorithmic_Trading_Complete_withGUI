@@ -36,10 +36,7 @@ Moving a row to Done = delete it and add one line to `docs/team/DONE.md` (date, 
 | I9 | Test gap: tz-naive price index path in news merge; `interval_to_pandas_freq` untested | Low | Engineer | LOW | Two small tests; good first auto-merge task | [row](https://app.notion.com/p/3b2d2ab050d981809299dc86f415dee5) |
 | I10 | Chart temp-file render + DataLoadWorker have no automated tests | Low | Engineer | LOW | Offscreen Qt test (skips in CI) | [row](https://app.notion.com/p/3b2d2ab050d98120a18fd4f6d7c13b76) |
 
-## Owner actions on the Mac, then close
-[Hung zsh pid 24495](https://app.notion.com/p/420d2ab050d9810bbe1ecbfddfc0ebf4): `kill 24495` if still alive.
-[Telegram listener errors](https://app.notion.com/p/3bed2ab050d981f790faf27c6b978fb9): check the listener log once.
-(12 obsolete Mac-era issues were closed in Notion on 2026-12-08 at the owner's request.)
+14 obsolete Mac-era issues were closed in Notion on 2026-12-08 at the owner's request (Solution field says why).
 
 ## Nightly log
 The Daily Log moves to the "Last task" block in `docs/handoff.md` (current state) and Telegram (the nightly summary).
