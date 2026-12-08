@@ -24,6 +24,7 @@ dash_app/
   callbacks.py            # All Dash callbacks (chart load, live price, orders, backtest, news)
 core/
   data_loader.py          # OpenBB first, Yahoo/Binance fallback
+  market_data/            # T11 unified provider: fallback chain per asset kind + circuit breaker, any-interval resampling (S1; no UI uses it yet)
   news_pipeline.py        # DuckDuckGo → OpenBB → GDELT
   news_sources.py         # OpenBBNewsSource, RSSSource, GDELTSource
   backtester.py           # backtrader engine, pyfolio reports
@@ -173,6 +174,7 @@ so nothing can route around it). **By default all live orders are blocked.** Env
 
 ## Coding Rules
 - **No `.env` in commits** — always check `git status` before committing
+- Licences: the app is private (owner, 2026-12-08), so GPL/AGPL code may be used, but every vendored/copied third-party component gets a row in `THIRD_PARTY_LICENSES.md`. If the owner ever mentions selling or sharing the app, remind them of that file first.
 - Run `~/miniconda3/bin/python3 -m pytest --ignore=test_gui.py -q` after every code change
 - Import `QtWebEngineWidgets` before `QApplication` in app.py (Qt ordering requirement)
 - OpenBB tests use `pytest.importorskip` — they skip gracefully if openbb not installed
