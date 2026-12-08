@@ -2,7 +2,18 @@
 
 Read this first. After every task, **overwrite the "Last task" block** (keep it under ~25 lines), then move the old block into the log below. Distinguish implemented, tested, merged and deployed. Plan and notebook: [CONTINUATION_PLAN.md](CONTINUATION_PLAN.md), [algotrader_notebook.html](algotrader_notebook.html).
 
-## Last task — 2026-12-08 — Agent team ("company") design proposal
+## Last task — 2026-12-08 — Unified market data + live charts: Phase 0 proposal
+**Current task:** owner asked to replace the laggy, not-live charts with one market data provider for stocks, crypto, FX, futures, options, with fallbacks, plus charting, scripts, backtesting, paper/live execution. Board T11.
+**Finished:** audit + repo comparison + architecture in `docs/proposals/unified_market_data.md`. Docs only; nothing implemented.
+**Key findings:** desktop lag = full Plotly HTML (plotly.js embedded) rewritten to a temp file and reloaded per update; live candles built from order-book mid, no volume; Dash moves only a dot every 1.5 s; only Binance crypto streams; four separate price paths disagree (chart, live tick, watchlist, paper marking).
+**Proposal:** `core/market_data/` (provider protocol, fallback registry with circuit breaker, trade->bar aggregator, SQLite store, local WS hub) + one chart page with vendored lightweight-charts (Apache-2.0, attribution) used by both UIs; KLineChart backup; ccxt crypto fallbacks; Alpaca/Finnhub optional keys. GPL/AGPL repos (TradeX, OpenPineScript, PineTS) not bundled; LEAN/StockSharp reference only. degenview/wickline/tickview/opercharts not found as named.
+**Problems / stuck:** waiting on owner OK; free live stock/futures data is limited (IEX/Finnhub/Yahoo delayed); cloud cannot reach Binance/Yahoo, so live checks need the Mac.
+**Next steps:** S1 = `core/market_data` core + Binance/Yahoo providers + tests (MEDIUM). Then S2 hub + chart page.
+**Related open issues:** PR #61, PR #62 await owner review; board I7 (OpenBB), T5 (desktop chart freeze, likely same cause as A1).
+
+## Log of earlier tasks (newest entries are at the bottom)
+
+## Previous — 2026-12-08 — Agent team ("company") design proposal
 **Current task:** design an autonomous agent team (Team Lead, Engineer, Reviewer/QA, Quant Researcher, Risk Officer, Professor) and a guide for training it. Proposal only: `docs/proposals/agent_team.md`, `docs/proposals/training_your_agents.md`.
 **Finished:** assessment of the current setup (owner is the only reviewer; file-area specialists with stale paths; orchestrator runbook still Mac/launch-date based and overridden by cloud task prompts; hand-copied `.claude/agents`; no feedback loop). Owner decision 2026-12-08: **low-risk auto-merge** (Reviewer may merge LOW-tier PRs after green CI; MEDIUM/HIGH stay with the owner). Implemented: docs only, PR open, not merged. Nothing is wired up yet.
 **Also decided 2026-12-08:** six roles (Professor teaches a broad quant curriculum), token-thrifty schedule, board moved to `docs/team/BOARD.md` (open Notion tasks/issues migrated with links; Notion = read-only archive; 15 obsolete issues proposed for closing), Mac snapshot job may run when the laptop is awake.
@@ -11,7 +22,6 @@ Read this first. After every task, **overwrite the "Last task" block** (keep it 
 **Next steps:** slice 2 = cloud-only orchestrator runbook; slice 3 = Reviewer/Professor scheduled tasks; slice 4 = Mac snapshot (if approved).
 **Related open issues:** PR #61 (Phase 10.0 review) awaits owner review; plus the items in the 2026-12-07 block below.
 
-## Log of earlier tasks (newest entries are at the bottom)
 
 ## Latest: Phase 9.2 slice 1 harness (2026-11-16, PR #54 pending review)
 Branch `research/phase-9-2-slice1-harness` from main 68bd60f. Adds `training_ground/experiments_9_2.py` (the frozen protocol

@@ -1,0 +1,109 @@
+# Unified market data and live charting — Phase 0 proposal (2026-12-08)
+
+Status: **proposal, awaiting owner OK**. Nothing here is implemented. Board row: T11.
+Owner ask (2026-12-08): replace the laggy, not-live price charts with one market data provider that covers stocks, crypto,
+forex, futures and options, with fallbacks if one source fails, plus charting, custom scripts, backtesting and paper/live
+execution. Live trading stays disabled behind `brokers/execution_guard.py` throughout.
+
+## 1. Why the charts are slow and not live (audit of the current code)
+
+| # | Finding | Where |
+|---|---|---|
+| A1 | Desktop redraws the **whole Plotly figure** into a temp HTML file with plotly.js embedded (~3.5 MB) and reloads the web view on each update. That is the lag. | `ui/main_window.py` `update_plotly_view()` |
+| A2 | Desktop live candles are built from the **order-book mid-price** (`depth5`), not trades, and have no volume. Real candles and the live bar disagree. | `process_realtime_data()`, `core/data_loader.py` `_start_binance_websocket` |
+| A3 | Dash polls every 1.5 s and only moves a "live tick" dot; the last candle itself never updates. Stocks are polled every ~10.5 s from Yahoo. | `dash_app/callbacks.py` `update_live_price` |
+| A4 | Only Binance crypto has a stream. Stocks, ETFs, FX, futures have no live source (Yahoo REST, often 429 rate-limited; OpenBB equity broken upstream, board I7). | `core/data_loader.py`, `core/yahoo_chart.py` |
+| A5 | **Four separate price paths** for the same symbol: chart (DataLoader → kline cache / Yahoo / OpenBB), live tick (WS mid), watchlist (Binance 24h REST / Yahoo daily close), paper marking (own fetch). They show different numbers, which is the P&L/data inconsistency from design review #3. | `core/watchlist.py`, `core/paper_marking.py`, `core/live_price_service.py` |
+| A6 | One `DataLoader` (and one WebSocket) per subscribed symbol; no shared hub between desktop and Dash. | `core/live_price_service.py` |
+| A7 | Good parts to keep: SQLite kline cache with paging (`core/kline_cache.py`), chart windowing/LOD (`core/chart_window.py`), WS reconnect + heartbeat, news-source circuit breaker pattern (`core/news_health.py`), instrument catalogue (`core/instruments.py`), options chain via IBKR (`core/options_chain.py`). | |
+
+## 2. The named repos, checked (2026-12-08)
+
+Licence and release data from npm/PyPI registries and the GitHub pages. "Fit" = for this Python + PyQt5 + Dash project.
+
+| Named | What it actually is | Licence | Activity | Fit | Verdict |
+|---|---|---|---|---|---|
+| lightweight charts | TradingView `lightweight-charts` 5.3.0 (JS, canvas, tiny) | Apache-2.0, **attribution required** (keep its logo link/NOTICE) | v5.3.0 2026-11-10 | Excellent: one HTML page works in QWebEngineView and Dash; `series.update()` = true live candles | **Primary chart engine** |
+| tradex | `tradex-chart` 0.158 (JS web component, indicators, drawing) | **GPL-3.0** | last npm 2025-10 | Good features, but GPL would bind our code | Reference only |
+| opercharts | No such repo. Closest: `dylanpersonguy/OpenCharts` (React app on lightweight-charts, CCXT/Alpaca, Pine transpiler) | MIT | 19 commits, early stage | Different stack (Next/React); ideas only | Ideas only |
+| wickline | No such repo. Closest: `wick-charts` (`@wick-charts/react` 0.9) | MIT | active (2026-12-04), small user base | Young, React-first | Skip |
+| tickview | No such repo found. Closest: `@dmidz/tickschart` (small hobby lib) | - | - | - | Skip |
+| degenview | No such repo found (only TradingView DEGEN-token pages) | - | - | - | Skip; please send the URL if you have one |
+| openpinescript | `be-thomas/OpenPineScript`: Pine v1–v6 → JS transpiler, ~4,400 tests, single author, no PRs | **GPL-3.0** | active, 97 stars | Would bind our code; JS not Python | Optional external tool only |
+| (alt.) PyneCore | Python Pine-like runtime, `pynesys-pynecore` 6.16 | Apache-2.0 | 2026-12-07 | Python, same language as our backend | **Candidate for Pine-style scripts** (slice S6) |
+| (alt.) PineTS | Pine-like JS runtime (LuxAlgo) | **AGPL-3.0** | 2026-10 | Licence too strong | Skip |
+| quantconnectlean | QuantConnect LEAN engine (C# + Python algos, Docker CLI) | Apache-2.0 | very active, ~23k stars | Huge, .NET + Docker, own data format; duplicates backtrader + NautilusTrader | Reference only |
+| stocksharp | StockSharp (C#: API, Designer, Hydra, Terminal, many connectors) | Apache-2.0 API (check per component) | ~11k stars | .NET/Windows-centric; owner is on macOS + Python | Reference only |
+| (alt.) KLineChart | `klinecharts` 10.1 (JS, built-in indicators + drawing tools, zero deps) | Apache-2.0 | 2026-11-16 | Same embedding as lightweight-charts | **Backup chart engine** |
+| (alt.) ccxt | Unified API for ~100 exchanges, REST + WebSocket (pro is now in the free package) | MIT | 4.5.96, 2026-12-04, already in requirements | Crypto fallbacks with no keys | **Crypto fallback providers** |
+
+## 3. Proposed architecture (adapted to this repo, no new framework)
+
+```
+core/market_data/                    # new package (MEDIUM tier)
+  models.py      Bar, Quote, Trade dataclasses: symbol, ts (UTC), source, delayed: bool, age_s
+  provider.py    MarketDataProvider protocol: capabilities(asset_kind), get_bars(), stream(), health()
+  registry.py    ordered fallback chain per asset kind + per-provider circuit breaker (news_health pattern)
+  aggregator.py  trades -> OHLCV bars for any interval incl. custom (2m, 45m, 3h); one implementation for all
+  store.py       extends kline_cache SQLite to any provider (bars keyed by symbol/interval/source)
+  hub.py         one local stream hub: ws://127.0.0.1:<port>, normalized JSON bars/quotes; first app to start owns it
+  providers/     binance.py (existing WS/REST), ccxt_crypto.py, yahoo.py, alpaca.py*, finnhub.py*, ibkr.py*  (*opt-in keys)
+dash_app/assets/chart/               # LOW tier
+  index.html + chart.js              one chart page; vendored lightweight-charts.standalone (+ LICENSE/NOTICE)
+                                     KLineChart as backup engine, Plotly path kept as last resort
+```
+
+- **Both front ends load the same chart page.** Desktop: `QWebEngineView` loads it once (no more temp-file reloads).
+  Dash: an iframe/tab. The page subscribes to the hub and calls `series.update()` per tick: live candles, no redraw.
+- **One price per symbol.** Chart, watchlist, order preview and paper marking all read the hub, so the numbers agree
+  (fixes A5). Every price carries `source`, `age_s` and `delayed`; the UI shows a badge (Live / Delayed / Stale / Fallback: X).
+- **Fallback chain per asset class** (registry switches on error, timeout or stale data, then retries the primary):
+
+| Asset | Primary | Fallback 1 | Fallback 2 | Notes |
+|---|---|---|---|---|
+| Crypto | Binance WS trades + klines (no key) | ccxt: Bybit / OKX / Coinbase / Kraken WS | Binance REST poll, then Yahoo `-USD` | true live |
+| US stocks / ETFs | Alpaca IEX WS (free key) | Finnhub WS trades (free key) | Yahoo chart API poll | IEX ≈ a few % of volume; free tiers to be verified in S3 |
+| Indices | Yahoo (`^GSPC` …) | Alpha Vantage (key) | cache | mostly delayed |
+| FX | Finnhub WS (free key) | Yahoo `=X` poll | Alpha Vantage | |
+| Futures | IBKR (opt-in, needs paid data) | Yahoo `=F` (delayed 10–30 min) | cache | badge says Delayed |
+| Options | IBKR chain + model greeks (exists) | yfinance chain + local Black-Scholes greeks | cache | |
+
+Without any keys you still get live crypto and delayed stocks/FX/futures; keys only add sources.
+- **Charting features:** Candles/Heikin-Ashi/line/area, volume pane, indicators computed server-side with the existing
+  `core/ta_engine.py` (so backtests and charts use the same maths), drawings saved per symbol in SQLite. Multi-pane layouts later.
+- **Custom scripts:** Python indicator files (`def compute(df) -> Series/DataFrame`) run in a subprocess with a timeout and
+  plotted on the chart. Pine-style scripts via PyneCore as an optional add-on, after a short evaluation. No GPL/AGPL code is bundled.
+- **Backtesting:** keep backtrader (and NautilusTrader in the 3.11 env); feed it from the same store so "what you see is
+  what you test". LEAN/StockSharp not adopted.
+- **Paper/live execution:** keep `SimulatedBroker` + `core/execution/`; later add order lines on the chart that call the same
+  paper order path. Live adapters stay behind the execution guard and **off** (`LIVE_TRADING_ENABLED` unset).
+
+## 4. Slices (one PR each; risk tier from `scripts/pr_risk.py`)
+
+| Slice | What | Tier | Owner merges? |
+|---|---|---|---|
+| S1 | `core/market_data` models, provider protocol, registry with fallback + health, aggregator, Binance + Yahoo providers wrapping existing code; unit tests with fakes. No UI change. | MEDIUM | yes |
+| S2 | Stream hub + shared chart page with vendored lightweight-charts (attribution kept); Dash "Live Chart (beta)" tab and desktop view behind a setting, Plotly stays default | MEDIUM (core) + LOW (UI) | yes |
+| S3 | ccxt crypto fallbacks, Alpaca/Finnhub stock + FX (keys optional); watchlist, order preview and paper marking read the hub | MEDIUM | yes |
+| S4 | Indicators via ta_engine, KLineChart backup engine, drawings persistence, Heikin-Ashi, custom intervals | MEDIUM/LOW | yes |
+| S5 | Options chain fallback (yfinance + Black-Scholes greeks), futures via IBKR opt-in | MEDIUM | yes |
+| S6 | Python custom-indicator scripts (sandboxed); PyneCore evaluation note | MEDIUM | yes |
+| S7 | On-chart paper orders (draggable lines) through the existing paper path; Risk Officer review | HIGH | yes |
+| — | Make the new chart the default and retire the temp-file Plotly path | owner decision after S2–S4 | |
+
+New dependency: none for S1–S2 (`ccxt`, `websockets` are already in `requirements.txt`); lightweight-charts is a vendored
+JS file. `alpaca-py`/`finnhub-python` (Apache-2.0) only if you want those keys in S3 (requirements changes are HIGH tier).
+
+## 5. Limits and open questions for the owner
+
+1. Truly live stock/futures data is not free. Free paths: Alpaca IEX (partial volume), Finnhub free WS, Yahoo (delayed/rate-limited).
+   Real consolidated stock or CME futures data needs a paid feed (e.g. IBKR market-data subscription). OK to start free?
+2. The cloud container cannot reach Binance or Yahoo, so live checks run on your Mac; cloud tests use fakes.
+3. "degenview", "wickline", "tickview", "opercharts" were not found as named; send links if you meant specific repos.
+4. Make the new chart the default only after you have used it (S2–S4).
+
+Sources: [lightweight-charts](https://github.com/tradingview/lightweight-charts), [TradeX-chart](https://github.com/tradex-app/TradeX-chart),
+[OpenCharts](https://github.com/dylanpersonguy/OpenCharts), [wick-charts](https://alternativeto.net/software/wick-charts/about/),
+[OpenPineScript](https://github.com/be-thomas/OpenPineScript), [PyneCore](https://pypi.org/project/pynesys-pynecore/),
+[PineTS](https://github.com/QuantForgeOrg/PineTS), [LEAN](https://github.com/QuantConnect/Lean), [StockSharp](https://github.com/StockSharp/StockSharp),
+[KLineChart](https://github.com/klinecharts/KLineChart), [ccxt](https://github.com/ccxt/ccxt); npm/PyPI registry metadata 2026-12-08.
