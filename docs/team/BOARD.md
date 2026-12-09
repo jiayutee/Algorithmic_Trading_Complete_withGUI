@@ -34,7 +34,7 @@ Moving a row to Done = delete it and add one line to `docs/team/DONE.md` (date, 
 | I6 | IBKR connector not wired into BrokerManager | Med | Engineer | HIGH | Owner sign-off (paused since 2026-08-14) | [row](https://app.notion.com/p/3bcd2ab050d9819db41cdf9b402d0bc2) |
 | I7 | OpenBB equity/news broken upstream; Yahoo fallback absorbs it | Med | Engineer | MED | Owner: accept Yahoo-only, paid provider, or wait | [row](https://app.notion.com/p/390d2ab050d981f4a65ed4fdf9365d61) |
 | I8 | OpenBB news returns 0 for BTCUSDT | Low | Engineer | MED | Map crypto tickers or skip OpenBB for crypto | [row](https://app.notion.com/p/399d2ab050d981bbbcd7e92edb7eabef) |
-| I9 | Test gap: tz-naive price index path in news merge; `interval_to_pandas_freq` untested | Low | Engineer | LOW | Two small tests; good first auto-merge task | [row](https://app.notion.com/p/3b2d2ab050d981809299dc86f415dee5) |
+| I9 | Test gap: tz-naive price index path in news merge; `interval_to_pandas_freq` untested | Low | Engineer | LOW | review: PR #69 (16 tests); found: news inside a bar is attached to that bar (leaks if used at bar open) | [row](https://app.notion.com/p/3b2d2ab050d981809299dc86f415dee5) |
 | I10 | Chart temp-file render + DataLoadWorker have no automated tests | Low | Engineer | LOW | Offscreen Qt test (skips in CI) | [row](https://app.notion.com/p/3b2d2ab050d98120a18fd4f6d7c13b76) |
 
 14 obsolete Mac-era issues were closed in Notion on 2026-12-08 at the owner's request (Solution field says why).
