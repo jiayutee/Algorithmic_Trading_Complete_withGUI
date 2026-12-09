@@ -13,6 +13,13 @@ Read this first. After every task, **overwrite the "Last task" block** (keep it 
 
 ## Log of earlier tasks (newest entries are at the bottom)
 
+## Previous — 2026-12-08 — Phase 10.0 review, dated amendment and code fix (PR #61, awaiting owner)
+**Current task:** Phase 10.0 news diffusion. PR #61 = post-merge review of the pre-registration (PR #56) + the owner-approved dated amendment 2026-12-07 + matching code.
+**Finished (implemented, tested, not merged):** review [phase-10-0-prereg-review-2026-12-07.md](artifacts/phase-10-0-prereg-review-2026-12-07.md); amendment in `docs/PHASE_10_0_PREREGISTRATION.md`; `core/diffusion_sentiment.py`: fetch-time (sub-second) timestamps dropped by default (counts in `Events.dropped`, lenient count descriptive only), best kernel chosen on fit-set MSE, pre-event slope and pre/post ratio reported. 2 new tests; `tests/test_diffusion_sentiment.py` 27 passed; CI green before the merge of main. 2026-12-08: merged origin/main (agent team, PR #62) into the branch; conflicts were docs only (CLAUDE.md schedule text, this file).
+**Problems / stuck:** sample size. Strict timestamp rule: 101 events / 19 holdout on 2026-12-06, far below the 200 bar, so slice 2 will be INSUFFICIENT DATA for some time.
+**Next steps:** owner reviews/merges PR #61 (tier HIGH: changes a pre-registration). Then slice 2 (one real run) only after a recount shows >= 200 strict holdout events. Never lower the bar.
+**Related open issues:** see BOARD.md.
+
 ## Previous — 2026-12-08 — Unified market data + live charts: Phase 0 proposal
 **Current task:** owner asked to replace the laggy, not-live charts with one market data provider for stocks, crypto, FX, futures, options, with fallbacks, plus charting, scripts, backtesting, paper/live execution. Board T11.
 **Finished:** audit + repo comparison + architecture in `docs/proposals/unified_market_data.md`. Docs only; nothing implemented.
