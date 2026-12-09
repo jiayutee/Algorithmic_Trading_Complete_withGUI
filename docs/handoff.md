@@ -10,9 +10,9 @@ Read this first. After every task, **overwrite the "Last task" block** (keep it 
 No LOW PR was auto-merged by the Reviewer tonight.
 **Open, waiting on the owner (HIGH tier, owner merges):**
 - [#65](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/65) T2 Kyle's lambda pre-registration (draft). Reviewer: CHANGES NEEDED (5 items); Researcher pushed fixes in 1f6a212; CI green. Needs a Reviewer re-check, then the owner.
-- [#61](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/61) Phase 10.0 review + amendment + fit-set kernel. Reviewer: APPROVE; CI green; **conflicts with main in `docs/handoff.md`** -> re-merge main first.
+- [#61](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/61) Phase 10.0 review + amendment + fit-set kernel. Reviewer + Risk Officer: APPROVE; main re-merged at 23:30 (301fac8), no conflict, CI green. Ready for the owner.
 **Problems / stuck:** the work session reported it ran in an environment where both binance.vision hosts were refused (the Default env allows them), so check the project's cloud environment is still "Default". Branch protection on main still off (T10).
-**Next steps:** Reviewer re-checks #65; someone re-merges main into #61; lead brief picks T11 S2 (stream hub + chart page) or I9 (small LOW test task, good first auto-merge).
+**Next steps:** Reviewer re-checks #65; owner decides #61; lead brief picks T11 S2 (stream hub + chart page) or I9 (small LOW test task, good first auto-merge).
 **Related open issues:** BOARD T1, T2, T10, T11; I3 blocks T1.
 
 ## Log of earlier tasks (newest entries are at the bottom)
