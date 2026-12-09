@@ -2,7 +2,22 @@
 
 Read this first. After every task, **overwrite the "Last task" block** (keep it under ~25 lines), then move the old block into the log below. Distinguish implemented, tested, merged and deployed. Plan and notebook: [CONTINUATION_PLAN.md](CONTINUATION_PLAN.md), [algotrader_notebook.html](algotrader_notebook.html).
 
-## Last task — 2026-12-08 — Unified market data (T11): Phase 0 proposal + slice S1
+## Last task — 2026-12-09 — Team lead debrief (night of 2026-12-08)
+**Current task:** nightly debrief of the first night of the agent team (facts from git + GitHub only; no Notion).
+**Merged tonight (all by the owner, CI "Run pytest (non-GUI)" green on each):** [#62](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/62) agent team roles/risk tiers/file board (MEDIUM);
+[#63](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/63) handoff (LOW); [#66](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/66) board: obsolete issues closed (LOW);
+[#64](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/64) T11 slice S1 `core/market_data` + binance_vision crypto fallback (merged, not used by any UI yet, not run against live feeds).
+No LOW PR was auto-merged by the Reviewer tonight.
+**Open, waiting on the owner (HIGH tier, owner merges):**
+- [#65](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/65) T2 Kyle's lambda pre-registration (draft). Reviewer: CHANGES NEEDED (5 items); Researcher pushed fixes in 1f6a212; CI green. Needs a Reviewer re-check, then the owner.
+- [#61](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/61) Phase 10.0 review + amendment + fit-set kernel. Reviewer: APPROVE; CI green; **conflicts with main in `docs/handoff.md`** -> re-merge main first.
+**Problems / stuck:** the work session reported it ran in an environment where both binance.vision hosts were refused (the Default env allows them), so check the project's cloud environment is still "Default". Branch protection on main still off (T10).
+**Next steps:** Reviewer re-checks #65; someone re-merges main into #61; lead brief picks T11 S2 (stream hub + chart page) or I9 (small LOW test task, good first auto-merge).
+**Related open issues:** BOARD T1, T2, T10, T11; I3 blocks T1.
+
+## Log of earlier tasks (newest entries are at the bottom)
+
+## Previous — 2026-12-08 — Unified market data (T11): Phase 0 proposal + slice S1
 **Current task:** one market data provider for all asset classes with fallbacks, replacing laggy/not-live charts. Plan: `docs/proposals/unified_market_data.md` (owner OK'd 2026-12-08: "S1 on free data").
 **Finished (implemented + tested, NOT merged, NOT used by any UI yet):** `core/market_data/` = models (Bar, Quote, BarsResult, QuoteResult), provider contract, `MarketData` registry (ordered fallback chain per asset kind; per-provider circuit breaker reusing `news_health.SourceHealthRegistry`; empty answers don't open the circuit; stale crypto quotes >60 s fall through; every step recorded in `attempts`), aggregator (any interval incl. 45m/3h/2d, epoch/Monday-aligned buckets, trade->bar builder that never rewrites closed bars), providers Binance (kline cache + ticker) and Yahoo (chart API; futures flagged delayed). Default chains: crypto binance -> binance_vision (data-api.binance.vision mirror; api.binance.com gives 451 from cloud) -> yahoo; stock/etf/index/fx/future yahoo.
 **Repo links (owner, later 2026-12-08):** Wickline (MIT, Electron + lightweight-charts) = best code reference; DegenView (GPL, Rust) = run standalone only; open-source-tradingview (AGPL, curl|sh installer) and OpenCharts (MIT, early) = reference only. Plan unchanged.
@@ -10,8 +25,6 @@ Read this first. After every task, **overwrite the "Last task" block** (keep it 
 **Problems / stuck:** Yahoo frames stay exchange-local time (BarsResult.index_tz says so); UTC normalisation comes with the hub. Not run against live Binance/Yahoo (cloud blocks them) — check on the Mac: `python -c "from core.market_data import default_market_data as d; print(d().get_quote('BTCUSDT'))"`.
 **Next steps:** S2 = local stream hub + shared lightweight-charts page (vendored, attribution kept), Dash beta tab + desktop view behind a setting.
 **Related open issues:** PR #61 awaits owner; board T5 (desktop chart freeze, same root cause as the temp-file redraw).
-
-## Log of earlier tasks (newest entries are at the bottom)
 
 ## Previous — 2026-12-08 — Unified market data + live charts: Phase 0 proposal
 **Current task:** owner asked to replace the laggy, not-live charts with one market data provider for stocks, crypto, FX, futures, options, with fallbacks, plus charting, scripts, backtesting, paper/live execution. Board T11.
