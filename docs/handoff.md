@@ -2,7 +2,22 @@
 
 Read this first. After every task, **overwrite the "Last task" block** (keep it under ~25 lines), then move the old block into the log below. Distinguish implemented, tested, merged and deployed. Plan and notebook: [CONTINUATION_PLAN.md](CONTINUATION_PLAN.md), [algotrader_notebook.html](algotrader_notebook.html).
 
-## Last task — 2026-12-09 — Team lead debrief (night of 2026-12-08)
+## Last task — 2026-12-10 — Team lead debrief (night of 2026-12-09)
+**Current task:** nightly debrief (facts from git + GitHub only; no Notion).
+**Merged tonight:** [#69](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/69) I9: 16 network-free tests for tz-naive news merge + `interval_to_pandas_freq` (LOW, tests only). Auto-merged by the Reviewer pass at 00:30 Berlin, CI "Run pytest (non-GUI)" green. First LOW auto-merge of the agent team. No production code changed.
+**Prepared, not merged (CI green on each):**
+- [#70](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/70) T11 S2a local market-data stream hub (MEDIUM, owner merges). Reviewer: CHANGES NEEDED: hub state shared across event-loop and worker threads without a lock, and one failing tick ends the poll loop (all charts lose their feed); plus `start()` timeout handling. Engineer to fix next session. Not used by any UI, not run on live feeds.
+- [#65](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/65) T2 Kyle's lambda pre-registration (HIGH). Reviewer re-check: APPROVE (all 5 items fixed). Waits on the owner.
+- [#68](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/68) board plan 2026-12-09 + last night's debrief (LOW). Reviewer asked for fixes; author pushed them at 00:30; needs a Reviewer re-check, then may auto-merge. This PR is stacked on it.
+- [#71](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/71) LESSONS line from the #70 review (LOW, Reviewer-authored, so the Reviewer won't merge it; owner or next pass).
+**Closed unmerged:** [#67](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/67) debrief 2026-12-09, superseded by #68 (conflicted with main after #61 merged).
+**Problems / stuck:** stacked docs PRs (#67 → #68 → this one) keep conflicting on handoff/BOARD; the brief and debrief should branch from main once #68 merges. Copilot review is out of quota (only the Reviewer agent reviews). Branch protection on main still off (T10).
+**Next steps:** Engineer fixes #70 (lock + try/except + test); Reviewer re-checks #68; owner decides #65.
+**Related open issues:** BOARD T1, T2, T10, T11; I9 found that news inside a bar is attached to that bar (leaks if used at bar open) — not yet a board row.
+
+## Log of earlier tasks (newest entries are at the bottom)
+
+## Previous — 2026-12-09 — Team lead debrief (night of 2026-12-08)
 **Current task:** nightly debrief of the first night of the agent team (facts from git + GitHub only; no Notion).
 **Merged tonight (all by the owner, CI "Run pytest (non-GUI)" green on each):** [#62](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/62) agent team roles/risk tiers/file board (MEDIUM);
 [#63](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/63) handoff (LOW); [#66](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/66) board: obsolete issues closed (LOW);
@@ -14,8 +29,6 @@ No LOW PR was auto-merged by the Reviewer tonight.
 **Problems / stuck:** the work session reported it ran in an environment where both binance.vision hosts were refused (the Default env allows them), so check the project's cloud environment is still "Default". Branch protection on main still off (T10).
 **Next steps:** Reviewer re-checks #65; owner decides #61; lead brief picks T11 S2 (stream hub + chart page) or I9 (small LOW test task, good first auto-merge).
 **Related open issues:** BOARD T1, T2, T10, T11; I3 blocks T1.
-
-## Log of earlier tasks (newest entries are at the bottom)
 
 ## Previous — 2026-12-08 — Unified market data (T11): Phase 0 proposal + slice S1
 **Current task:** one market data provider for all asset classes with fallbacks, replacing laggy/not-live charts. Plan: `docs/proposals/unified_market_data.md` (owner OK'd 2026-12-08: "S1 on free data").
