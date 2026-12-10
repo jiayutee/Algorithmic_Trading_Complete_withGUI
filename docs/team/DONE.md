@@ -3,3 +3,4 @@ One line per finished task: `date · ID · task · PR`. Older history: the Notio
 2026-12-08 · team · agent team roles, risk tiers, file board · #62
 2026-12-08 · team · handoff + obsolete Notion issues closed · #63, #66
 2026-12-08 · T11-S1 · `core/market_data` provider layer with fallback chains · #64
+2026-12-09 · I9 · tests for tz-naive news merge + `interval_to_pandas_freq` (Reviewer auto-merge) · #69
