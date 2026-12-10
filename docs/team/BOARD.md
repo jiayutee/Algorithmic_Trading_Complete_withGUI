@@ -11,8 +11,8 @@ Moving a row to Done = delete it and add one line to `docs/team/DONE.md` (date, 
 ## Tasks
 | ID | Task | Status | Owner | Risk | Next step | Notion |
 |---|---|---|---|---|---|---|
-| T1 | Phase 10.0 news diffusion: slice 2, one real-data run | blocked: data + owner | Researcher | HIGH | PR #61 review (owner); re-count events ~2026-12-20; run needs ≥200 holdout events and true pub times; NEEDS MAC | [row](https://app.notion.com/p/3c7d2ab050d9813abeabeb17773fbc87) |
-| T2 | Phase 10.1 Kyle's lambda estimator + teaching doc | ready | Researcher | HIGH | Lesson done (owner, 2026-12), teaching hold cleared; draft pre-registration first | [row](https://app.notion.com/p/3c7d2ab050d981b58d2ec1bdd6397ce0) |
+| T1 | Phase 10.0 news diffusion: slice 2, one real-data run | blocked: data + owner | Researcher | HIGH | PR #61 merged 2026-12-09; re-count events ~2026-12-20; run needs ≥200 holdout events and true pub times; NEEDS MAC | [row](https://app.notion.com/p/3c7d2ab050d9813abeabeb17773fbc87) |
+| T2 | Phase 10.1 Kyle's lambda estimator + teaching doc | review | Researcher | HIGH | Prereg draft in PR #65; review fixes pushed (1f6a212), Reviewer re-check then owner | [row](https://app.notion.com/p/3c7d2ab050d981b58d2ec1bdd6397ce0) |
 | T3 | Phase 10.2 Hawkes process fit + teaching doc | hold | Researcher | HIGH | Wait until the Hawkes lesson is finished (Professor) | [row](https://app.notion.com/p/3c7d2ab050d9816c95b2e39d904df259) |
 | T4 | Phase 9.2 Kalshi model vs implied probability: real-data run | blocked: Mac data | Researcher | HIGH | Slice 1 harness merged (PR #54, 2026-11-17); one run on the Kalshi DB; NEEDS MAC | [row](https://app.notion.com/p/3c7d2ab050d98173926ef8a0b3601888) |
 | T5 | Desktop chart/status-bar freeze after data load | blocked: owner | Engineer | LOW | Owner runs desktop app with DEBUG logging until it recurs; logging already in place | [row](https://app.notion.com/p/3b7d2ab050d981d49f91f58515a4fd53) |
@@ -21,7 +21,7 @@ Moving a row to Done = delete it and add one line to `docs/team/DONE.md` (date, 
 | T8 | Install portfolio-shadow launchd job | blocked: owner | Lead | - | NEEDS MAC; ledger started 2026-11-15, no conclusion before 180 days | - |
 | T9 | Restart paper runner on current main (last restart 2026-10-14) | blocked: owner | Lead | HIGH | Owner OK, then `launchctl kickstart`; NEEDS MAC | - |
 | T10 | GitHub branch protection on main (CI required) | blocked: owner | Lead | - | Needed before auto-merge goes live | - |
-| T11 | Unified market data provider + live charts (all asset classes, fallbacks) | review | Engineer | MED | S1 (`core/market_data`) in PR #64, owner merges; then S2 hub + chart page | - |
+| T11 | Unified market data provider + live charts (all asset classes, fallbacks) | doing | Engineer | MED | Tonight 2026-12-09: S2 = local stream hub + shared chart page (S1 merged, PR #64) | - |
 
 ## Open issues (bugs and gaps)
 | ID | Issue | Sev | Owner | Risk | Next step | Notion |
