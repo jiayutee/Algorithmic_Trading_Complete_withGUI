@@ -159,3 +159,95 @@ def test_websocket_round_trip_and_second_owner_attaches():
         asyncio.run(client())
     finally:
         hub.stop()
+
+
+def test_client_leaving_during_quote_fetch_does_not_break_tick():
+    """Reviewer #1: unsubscribe on the loop thread while tick() is mid-fetch in a worker thread."""
+    p = Prov()
+    st = state(p)
+    st.subscribe("c1", "BTCUSDT", "1m")
+    st.subscribe("c2", "BTCUSDT", "5m")
+    real = p.get_quote
+
+    def leaving_quote(symbol):
+        st.unsubscribe("c2")            # last 5m client leaves: its key and aggregator are deleted mid-tick
+        return real(symbol)
+
+    p.get_quote = leaving_quote
+    p.quotes = [(T0_MS + 130_000, 3.0)]
+    out = st.tick()
+    assert {m["interval"] for _, m in out if m["type"] == "bar"} == {"1m"}
+    assert all(r == {"c1"} for r, _ in out)
+
+
+def test_concurrent_subscribe_unsubscribe_and_tick_never_raise():
+    import threading
+
+    p = Prov()
+    p.quotes = [(T0_MS + 130_000, 3.0)] * 10_000
+    st = state(p)
+    errors, stop = [], threading.Event()
+
+    def churn():
+        i = 0
+        while not stop.is_set():
+            st.add(f"c{i % 7}", "BTCUSDT", ("1m", "5m", "15m")[i % 3])
+            st.unsubscribe(f"c{(i + 3) % 7}")
+            i += 1
+
+    t = threading.Thread(target=churn)
+    t.start()
+    try:
+        for _ in range(500):
+            try:
+                st.tick()
+            except Exception as exc:  # noqa: BLE001
+                errors.append(exc)
+    finally:
+        stop.set()
+        t.join()
+    assert errors == []
+
+
+def test_poll_loop_survives_a_failing_tick():
+    """Reviewer #1: one exception in tick() must not end the server."""
+    st = state(Prov())
+    hub = StreamHub(market_data=st.md, port=0, poll_s=0.01)
+    calls = []
+
+    def bad_tick():
+        calls.append(1)
+        if len(calls) >= 3:
+            hub._loop.call_soon_threadsafe(hub._stop.set)
+        raise RuntimeError("boom")
+
+    hub.state.has_subscribers = lambda: True
+    hub.state.tick = bad_tick
+
+    async def run():
+        hub._loop = asyncio.get_running_loop()
+        hub._stop = asyncio.Event()
+        await asyncio.wait_for(hub._poll(), 5)
+
+    asyncio.run(run())
+    assert len(calls) >= 3
+
+
+def test_start_returns_false_when_server_does_not_come_up_in_time(monkeypatch):
+    """Reviewer #2: a timed-out start is not 'serving'."""
+    hub = StreamHub(market_data=state(Prov()).md, port=0)
+
+    async def never_ready():
+        hub._stop = asyncio.Event()
+        await asyncio.sleep(0.3)
+
+    monkeypatch.setattr(hub, "_main", never_ready)
+    assert hub.start(timeout=0.05) is False
+    hub._thread.join(2)
+
+
+def test_unsubscribe_normalises_symbol_and_interval():
+    st = state(Prov())
+    st.subscribe("c1", "BTCUSDT", "1m")
+    st.unsubscribe("c1", " btcusdt ", " 1m ")
+    assert st.subs == {} and st.aggs == {}

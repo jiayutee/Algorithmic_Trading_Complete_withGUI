@@ -60,6 +60,9 @@ class HubState:
         self.clock = clock
         self.aggs: Dict[Key, BarAggregator] = {}
         self.subs: Dict[Key, Set[object]] = {}
+        # subscribe/tick run in worker threads (asyncio.to_thread), add/unsubscribe on the event loop: every read or
+        # write of subs/aggs holds this lock. Network calls (get_bars/get_quote) happen outside it.
+        self._lock = threading.RLock()
 
     def subscribe(self, client, symbol: str, interval: str, days: float = 2.0, register: bool = True) -> dict:
         """History message for (symbol, interval). ``register=False`` lets the server send history before live
@@ -70,11 +73,12 @@ class HubState:
         key = (symbol, interval)
         res = self.md.get_bars(symbol, interval, days=days)
         bars = frame_to_bars(res.df)
-        if key not in self.aggs:
-            agg = BarAggregator(interval)
-            if bars:
-                agg.seed(bars[-1])
-            self.aggs[key] = agg
+        with self._lock:
+            if key not in self.aggs:
+                agg = BarAggregator(interval)
+                if bars:
+                    agg.seed(bars[-1])
+                self.aggs[key] = agg
         if register:
             self.add(client, symbol, interval)
         # index_tz "exchange-local" (Yahoo): times were read as UTC, so stock bars are offset by the exchange's UTC
@@ -85,21 +89,30 @@ class HubState:
 
     def add(self, client, symbol: str, interval: str) -> None:
         key = (str(symbol).strip().upper(), str(interval).strip())
-        if key not in self.aggs:
-            self.aggs[key] = BarAggregator(key[1])
-        self.subs.setdefault(key, set()).add(client)
+        with self._lock:
+            if key not in self.aggs:
+                self.aggs[key] = BarAggregator(key[1])
+            self.subs.setdefault(key, set()).add(client)
 
     def unsubscribe(self, client, symbol: Optional[str] = None, interval: Optional[str] = None) -> None:
-        for key in list(self.subs):
-            if symbol is not None and (key[0] != str(symbol).upper() or (interval is not None and key[1] != interval)):
-                continue
-            self.subs[key].discard(client)
-            if not self.subs[key]:
-                del self.subs[key]
-                self.aggs.pop(key, None)
+        sym = None if symbol is None else str(symbol).strip().upper()
+        ivl = None if interval is None else str(interval).strip()
+        with self._lock:
+            for key in list(self.subs):
+                if sym is not None and (key[0] != sym or (ivl is not None and key[1] != ivl)):
+                    continue
+                self.subs[key].discard(client)
+                if not self.subs[key]:
+                    del self.subs[key]
+                    self.aggs.pop(key, None)
+
+    def has_subscribers(self) -> bool:
+        with self._lock:
+            return bool(self.subs)
 
     def symbols(self) -> List[str]:
-        return sorted({s for s, _ in self.subs})
+        with self._lock:
+            return sorted({s for s, _ in self.subs})
 
     def tick(self) -> List[Tuple[Set[object], dict]]:
         """Poll one quote per subscribed symbol and return (recipients, message) pairs to send."""
@@ -111,23 +124,29 @@ class HubState:
             except Exception as exc:  # noqa: BLE001 -- MarketData should not raise, but a hub must never die on one symbol
                 logger.warning("market hub: quote %s failed: %s", symbol, type(exc).__name__)
                 continue
-            keys = [k for k in self.subs if k[0] == symbol]
-            everyone = set().union(*(self.subs[k] for k in keys)) if keys else set()
             if not qr.ok:
                 continue
             q = qr.quote
+            with self._lock:  # snapshot: a client may have left while the quote was being fetched
+                live = {k: (set(self.subs[k]), self.aggs.get(k)) for k in self.subs if k[0] == symbol}
+            everyone = set().union(*(r for r, _ in live.values())) if live else set()
+            if not everyone:
+                continue
             out.append((everyone, {"type": "quote", "symbol": symbol, "price": q.price, "ts_ms": int(q.ts_ms),
                                    "age_s": round(q.age_s(now), 3), "source": q.source, "delayed": bool(q.delayed),
                                    "stale": bool(qr.stale)}))
             if qr.stale:
                 continue  # a stale price must not move a live candle
-            for key in keys:
-                forming, closed = self.aggs[key].on_trade(int(q.ts_ms), q.price, 0.0)
+            for key, (recipients, agg) in live.items():
+                if agg is None:
+                    continue
+                with self._lock:
+                    forming, closed = agg.on_trade(int(q.ts_ms), q.price, 0.0)
                 if closed is not None:
-                    out.append((set(self.subs[key]), {"type": "bar", "symbol": symbol, "interval": key[1],
+                    out.append((recipients, {"type": "bar", "symbol": symbol, "interval": key[1],
                                                       "bar": _bar_list(closed), "closed": True}))
                 if forming is not None:
-                    out.append((set(self.subs[key]), {"type": "bar", "symbol": symbol, "interval": key[1],
+                    out.append((recipients, {"type": "bar", "symbol": symbol, "interval": key[1],
                                                       "bar": _bar_list(forming), "closed": False}))
         return out
 
@@ -187,8 +206,13 @@ class StreamHub:
 
     async def _poll(self) -> None:
         while not self._stop.is_set():
-            if self.state.subs:
-                for recipients, msg in await asyncio.to_thread(self.state.tick):
+            if self.state.has_subscribers():
+                try:
+                    batch = await asyncio.to_thread(self.state.tick)
+                except Exception:  # noqa: BLE001 -- one bad tick must never stop the feed for every chart
+                    logger.exception("market hub: tick failed; continuing")
+                    batch = []
+                for recipients, msg in batch:
                     for ws in list(recipients):
                         await self._send(ws, msg)
             try:
@@ -213,12 +237,15 @@ class StreamHub:
 
     # ------------------------------------------------------------ lifecycle
     def start(self, timeout: float = 5.0) -> bool:
-        """Start serving. Returns False (and serves nothing) if the port is taken: another app already owns the hub."""
+        """Start serving. Returns False (and serves nothing) if the port is taken (another app already owns the hub) or
+        the server did not come up within ``timeout``."""
         self._loop = asyncio.new_event_loop()
         self._thread = threading.Thread(target=self._loop.run_until_complete, args=(self._main(),),
                                         name="market-hub", daemon=True)
         self._thread.start()
-        self._ready.wait(timeout)
+        if not self._ready.wait(timeout):
+            logger.warning("market hub: %s did not start within %.1f s", self.url, timeout)
+            return False
         if self._error is not None:
             logger.info("market hub: %s already in use (%s); attach as a client", self.url, self._error)
             return False
@@ -233,6 +260,9 @@ class StreamHub:
 
 
 def start_or_attach(market_data=None, port: Optional[int] = None, poll_s: float = 2.0) -> Tuple[str, Optional[StreamHub]]:
-    """First app to call this owns the hub; later ones get (url, None) and simply connect to the url."""
+    """First app to call this owns the hub; later ones get (url, None) and simply connect to the url.
+
+    Caveat (S2a): (url, None) also comes back when an unrelated program holds the port; a client should check that the
+    first reply to a subscribe is a ``history`` or ``error`` message before trusting the url (S2b adds that check)."""
     hub = StreamHub(market_data, port=port, poll_s=poll_s)
     return (hub.url, hub) if hub.start() else (hub.url, None)
