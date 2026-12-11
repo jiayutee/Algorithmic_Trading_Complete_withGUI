@@ -12,7 +12,7 @@ Moving a row to Done = delete it and add one line to `docs/team/DONE.md` (date, 
 | ID | Task | Status | Owner | Risk | Next step | Notion |
 |---|---|---|---|---|---|---|
 | T1 | Phase 10.0 news diffusion: slice 2, one real-data run | blocked: data + owner | Researcher | HIGH | PR #61 merged 2026-12-09; re-count events ~2026-12-20; run needs ≥200 holdout events and true pub times; NEEDS MAC | [row](https://app.notion.com/p/3c7d2ab050d9813abeabeb17773fbc87) |
-| T2 | Phase 10.1 Kyle's lambda estimator + teaching doc | review | Researcher | HIGH | Prereg draft in PR #65; Reviewer APPROVE after re-check; owner merges | [row](https://app.notion.com/p/3c7d2ab050d981b58d2ec1bdd6397ce0) |
+| T2 | Phase 10.1 Kyle's lambda estimator + teaching doc | review | Researcher | HIGH | Prereg draft in [PR #65](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/65); Reviewer APPROVE after re-check; owner merges; then slice 1 harness; real run in the cloud (data-api.binance.vision) | [row](https://app.notion.com/p/3c7d2ab050d981b58d2ec1bdd6397ce0) |
 | T3 | Phase 10.2 Hawkes process fit + teaching doc | hold | Researcher | HIGH | Wait until the Hawkes lesson is finished (Professor) | [row](https://app.notion.com/p/3c7d2ab050d9816c95b2e39d904df259) |
 | T4 | Phase 9.2 Kalshi model vs implied probability: real-data run | blocked: Mac data | Researcher | HIGH | Slice 1 harness merged (PR #54, 2026-11-17); one run on the Kalshi DB; NEEDS MAC | [row](https://app.notion.com/p/3c7d2ab050d98173926ef8a0b3601888) |
 | T5 | Desktop chart/status-bar freeze after data load | blocked: owner | Engineer | LOW | Owner runs desktop app with DEBUG logging until it recurs; logging already in place | [row](https://app.notion.com/p/3b7d2ab050d981d49f91f58515a4fd53) |
