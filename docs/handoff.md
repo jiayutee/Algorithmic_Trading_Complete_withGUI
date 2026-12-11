@@ -2,7 +2,79 @@
 
 Read this first. After every task, **overwrite the "Last task" block** (keep it under ~25 lines), then move the old block into the log below. Distinguish implemented, tested, merged and deployed. Plan and notebook: [CONTINUATION_PLAN.md](CONTINUATION_PLAN.md), [algotrader_notebook.html](algotrader_notebook.html).
 
-## Last task — 2026-12-08 — Agent team ("company") design proposal
+## Last task — 2026-12-11 — Team lead debrief (night of 2026-12-10)
+**Current task:** nightly debrief (facts from git + GitHub only; no Notion).
+**Auto-merged by the Reviewer pass (00:30 Berlin, LOW, CI "Run pytest (non-GUI)" green on each):** [#68](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/68) board plan 2026-12-09; [#72](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/72) debrief 2026-12-10; [#71](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/71) LESSONS line (lock shared state across asyncio threads). Docs only; no production code merged tonight.
+**Prepared, not merged (CI green):**
+- [#70](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/70) T11 S2a local market-data stream hub (MEDIUM). Engineer pushed 93ee47d (RLock around hub state, network calls outside it, poll loop survives a bad tick, `start()` timeout). Reviewer re-check: APPROVE. **Owner merges.** Not used by any UI, not run on live feeds.
+- [#65](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/65) T2 Kyle's lambda pre-registration (HIGH). Reviewer APPROVE since 2026-12-09. **Owner merges.**
+**No lead brief PR tonight** (no `team/lead-20261210` branch); the work session still finished the #70 fixes from the board.
+**Problems / stuck:** #71 was written in a Reviewer thread and merged by the Reviewer pass after its own APPROVE; the rule says the Reviewer never reviews its own work, so the owner should confirm that is fine for LESSONS lines. Copilot review out of quota. Branch protection on main still off (T10).
+**Weekly scorecard (2026-12-08 → 12-11, PRs #61-#72):** opened 12; auto-merged 4 (#69 Engineer; #68, #72 Lead; #71 Reviewer); owner-merged 5 (#61, #62, #63, #64, #66 owner-led threads); closed unmerged 1 (#67 Lead, superseded, not rejected on merit); reverted 0; open 2 (#65 Researcher, #70 Engineer), both approved and waiting on the owner.
+**Next steps:** owner decides #70 and #65; then T11 S2b (chart page) is next for the Engineer; lead brief should branch from main.
+**Related open issues:** BOARD T1, T2, T10, T11; I9 finding (news inside a bar attached to that bar) still not a board row.
+
+## Log of earlier tasks (newest entries are at the bottom)
+
+## Previous — 2026-12-10 — Team lead debrief (night of 2026-12-09)
+**Current task:** nightly debrief (facts from git + GitHub only; no Notion).
+**Merged tonight:** [#69](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/69) I9: 16 network-free tests for tz-naive news merge + `interval_to_pandas_freq` (LOW, tests only). Auto-merged by the Reviewer pass at 00:30 Berlin, CI "Run pytest (non-GUI)" green. First LOW auto-merge of the agent team. No production code changed.
+**Prepared, not merged (CI green on each):**
+- [#70](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/70) T11 S2a local market-data stream hub (MEDIUM, owner merges). Reviewer: CHANGES NEEDED: hub state shared across event-loop and worker threads without a lock, and one failing tick ends the poll loop (all charts lose their feed); plus `start()` timeout handling. Engineer to fix next session. Not used by any UI, not run on live feeds.
+- [#65](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/65) T2 Kyle's lambda pre-registration (HIGH). Reviewer re-check: APPROVE (all 5 items fixed). Waits on the owner.
+- [#68](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/68) board plan 2026-12-09 + last night's debrief (LOW). Reviewer asked for fixes; author pushed them at 00:30; needs a Reviewer re-check, then may auto-merge. This PR is stacked on it.
+- [#71](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/71) LESSONS line from the #70 review (LOW, Reviewer-authored, so the Reviewer won't merge it; owner or next pass).
+**Closed unmerged:** [#67](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/67) debrief 2026-12-09, superseded by #68 (conflicted with main after #61 merged).
+**Problems / stuck:** stacked docs PRs (#67 → #68 → this one) keep conflicting on handoff/BOARD; the brief and debrief should branch from main once #68 merges. Copilot review is out of quota (only the Reviewer agent reviews). Branch protection on main still off (T10).
+**Next steps:** Engineer fixes #70 (lock + try/except + test); Reviewer re-checks #68; owner decides #65.
+**Related open issues:** BOARD T1, T2, T10, T11; I9 found that news inside a bar is attached to that bar (leaks if used at bar open) — not yet a board row.
+
+## Previous — 2026-12-09 — Team lead debrief (night of 2026-12-08)
+**Current task:** nightly debrief of the first night of the agent team (facts from git + GitHub only; no Notion).
+**Merged tonight (all by the owner, CI "Run pytest (non-GUI)" green on each):** [#62](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/62) agent team roles/risk tiers/file board (MEDIUM);
+[#63](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/63) handoff (LOW); [#66](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/66) board: obsolete issues closed (LOW);
+[#64](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/64) T11 slice S1 `core/market_data` + binance_vision crypto fallback (merged, not used by any UI yet, not run against live feeds).
+No LOW PR was auto-merged by the Reviewer tonight.
+**Open, waiting on the owner (HIGH tier, owner merges):**
+- [#65](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/65) T2 Kyle's lambda pre-registration (draft). Reviewer: CHANGES NEEDED (5 items); Researcher pushed fixes in 1f6a212; CI green. Needs a Reviewer re-check, then the owner.
+- [#61](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/61) Phase 10.0 review + amendment + fit-set kernel. Reviewer + Risk Officer: APPROVE; main re-merged at 23:30 (301fac8), no conflict, CI green. Owner merged it later on 2026-12-09 (2ef75bd).
+**Problems / stuck:** the work session reported it ran in an environment where both binance.vision hosts were refused (the Default env allows them), so check the project's cloud environment is still "Default". Branch protection on main still off (T10).
+**Next steps:** Reviewer re-checks #65; owner decides #61; lead brief picks T11 S2 (stream hub + chart page) or I9 (small LOW test task, good first auto-merge).
+**Related open issues:** BOARD T1, T2, T10, T11; I3 blocks T1.
+
+## Previous — 2026-12-08 — Unified market data (T11): Phase 0 proposal + slice S1
+**Current task:** one market data provider for all asset classes with fallbacks, replacing laggy/not-live charts. Plan: `docs/proposals/unified_market_data.md` (owner OK'd 2026-12-08: "S1 on free data").
+**Finished (implemented + tested, NOT merged, NOT used by any UI yet):** `core/market_data/` = models (Bar, Quote, BarsResult, QuoteResult), provider contract, `MarketData` registry (ordered fallback chain per asset kind; per-provider circuit breaker reusing `news_health.SourceHealthRegistry`; empty answers don't open the circuit; stale crypto quotes >60 s fall through; every step recorded in `attempts`), aggregator (any interval incl. 45m/3h/2d, epoch/Monday-aligned buckets, trade->bar builder that never rewrites closed bars), providers Binance (kline cache + ticker) and Yahoo (chart API; futures flagged delayed). Default chains: crypto binance -> binance_vision (data-api.binance.vision mirror; api.binance.com gives 451 from cloud) -> yahoo; stock/etf/index/fx/future yahoo.
+**Repo links (owner, later 2026-12-08):** Wickline (MIT, Electron + lightweight-charts) = best code reference; DegenView (GPL, Rust) = run standalone only; open-source-tradingview (AGPL, curl|sh installer) and OpenCharts (MIT, early) = reference only. Plan unchanged.
+**Tests:** `tests/test_market_data.py` 43 passed (network-free). Full suite in cloud (py3.13, CI deps): 1839 passed, 13 skipped.
+**Problems / stuck:** Yahoo frames stay exchange-local time (BarsResult.index_tz says so); UTC normalisation comes with the hub. Not run against live Binance/Yahoo (cloud blocks them) — check on the Mac: `python -c "from core.market_data import default_market_data as d; print(d().get_quote('BTCUSDT'))"`.
+**Next steps:** S2 = local stream hub + shared lightweight-charts page (vendored, attribution kept), Dash beta tab + desktop view behind a setting.
+**Related open issues:** PR #61 awaits owner; board T5 (desktop chart freeze, same root cause as the temp-file redraw).
+
+## Previous — 2026-12-08 — Phase 10.0 review, dated amendment and code fix (PR #61, merged 2026-12-09)
+**Current task:** Phase 10.0 news diffusion. PR #61 = post-merge review of the pre-registration (PR #56) + the owner-approved dated amendment 2026-12-07 + matching code.
+**Finished (implemented, tested, not merged):** review [phase-10-0-prereg-review-2026-12-07.md](artifacts/phase-10-0-prereg-review-2026-12-07.md); amendment in `docs/PHASE_10_0_PREREGISTRATION.md`; `core/diffusion_sentiment.py`: fetch-time (sub-second) timestamps dropped by default (counts in `Events.dropped`, lenient count descriptive only), best kernel chosen on fit-set MSE, pre-event slope and pre/post ratio reported. 2 new tests; `tests/test_diffusion_sentiment.py` 27 passed; CI green before the merge of main. 2026-12-08: merged origin/main (agent team, PR #62) into the branch; conflicts were docs only (CLAUDE.md schedule text, this file).
+**Problems / stuck:** sample size. Strict timestamp rule: 101 events / 19 holdout on 2026-12-06, far below the 200 bar, so slice 2 will be INSUFFICIENT DATA for some time.
+**Next steps:** owner reviews/merges PR #61 (tier HIGH: changes a pre-registration). Then slice 2 (one real run) only after a recount shows >= 200 strict holdout events. Never lower the bar.
+**Related open issues:** see BOARD.md.
+
+## Previous — 2026-12-08 — Unified market data + live charts: Phase 0 proposal
+**Current task:** owner asked to replace the laggy, not-live charts with one market data provider for stocks, crypto, FX, futures, options, with fallbacks, plus charting, scripts, backtesting, paper/live execution. Board T11.
+**Finished:** audit + repo comparison + architecture in `docs/proposals/unified_market_data.md`. Docs only; nothing implemented.
+**Key findings:** desktop lag = full Plotly HTML (plotly.js embedded) rewritten to a temp file and reloaded per update; live candles built from order-book mid, no volume; Dash moves only a dot every 1.5 s; only Binance crypto streams; four separate price paths disagree (chart, live tick, watchlist, paper marking).
+**Proposal:** `core/market_data/` (provider protocol, fallback registry with circuit breaker, trade->bar aggregator, SQLite store, local WS hub) + one chart page with vendored lightweight-charts (Apache-2.0, attribution) used by both UIs; KLineChart backup; ccxt crypto fallbacks; Alpaca/Finnhub optional keys. GPL/AGPL repos (TradeX, OpenPineScript, PineTS) not bundled; LEAN/StockSharp reference only. degenview/wickline/tickview/opercharts not found as named.
+**Problems / stuck:** waiting on owner OK; free live stock/futures data is limited (IEX/Finnhub/Yahoo delayed); cloud cannot reach Binance/Yahoo, so live checks need the Mac.
+**Next steps:** S1 = `core/market_data` core + Binance/Yahoo providers + tests (MEDIUM). Then S2 hub + chart page.
+**Related open issues:** PR #61 awaits owner review; board I7 (OpenBB), T5 (desktop chart freeze, likely same cause as A1).
+
+## Previous — 2026-12-08 — Agent team live (PR #62 merged, scheduled tasks switched)
+**Current task:** autonomous agent team. Design `docs/proposals/agent_team.md`, training guide `docs/proposals/training_your_agents.md`.
+**Finished:** PR #62 merged 2026-12-08 by the owner: roles in `.claude/agents/` (team-lead, engineer, reviewer, quant-researcher, risk-officer, professor), `scripts/pr_risk.py` (+9 tests), file board `docs/team/BOARD.md` (+ DONE.md, LESSONS.md; Notion = read-only archive), `docs/lessons/CURRICULUM.md`, LOW-tier auto-merge rule in AGENTS.md/CLAUDE.md. **Deployed:** the old Notion-based cloud tasks were deleted and replaced (Berlin): lead brief 23:12, work session 23:28, reviewer pass 00:28 (may merge LOW PRs), lead debrief 01:22, Professor Sundays 23:41. All PR-only; live trading untouched.
+**Problems / stuck:** first night of the new setup (2026-12-08) started without a lead brief (it had already run the old way at 23:12); the work session falls back to `ready` rows. Branch protection on main is still off (BOARD T10). Models were not changed (still default). `.github/agents/orchestrator.agent.md` and the old file specialists are now unused but not removed.
+**Next steps:** watch the first 2-3 nights; owner closes the 15 obsolete Notion issues listed in BOARD.md; slice 3 = Mac snapshot job (runs when the laptop is awake); after ~2 weeks review the scorecard and the tiers.
+**Related open issues:** PR #61 (Phase 10.0 review) awaits the owner; owner decisions on BOARD T5-T10.
+
+## Previous — 2026-12-08 — Agent team ("company") design proposal
 **Current task:** design an autonomous agent team (Team Lead, Engineer, Reviewer/QA, Quant Researcher, Risk Officer, Professor) and a guide for training it. Proposal only: `docs/proposals/agent_team.md`, `docs/proposals/training_your_agents.md`.
 **Finished:** assessment of the current setup (owner is the only reviewer; file-area specialists with stale paths; orchestrator runbook still Mac/launch-date based and overridden by cloud task prompts; hand-copied `.claude/agents`; no feedback loop). Owner decision 2026-12-08: **low-risk auto-merge** (Reviewer may merge LOW-tier PRs after green CI; MEDIUM/HIGH stay with the owner). Implemented: docs only, PR open, not merged. Nothing is wired up yet.
 **Also decided 2026-12-08:** six roles (Professor teaches a broad quant curriculum), token-thrifty schedule, board moved to `docs/team/BOARD.md` (open Notion tasks/issues migrated with links; Notion = read-only archive; 15 obsolete issues proposed for closing), Mac snapshot job may run when the laptop is awake.
@@ -11,7 +83,6 @@ Read this first. After every task, **overwrite the "Last task" block** (keep it 
 **Next steps:** slice 2 = cloud-only orchestrator runbook; slice 3 = Reviewer/Professor scheduled tasks; slice 4 = Mac snapshot (if approved).
 **Related open issues:** PR #61 (Phase 10.0 review) awaits owner review; plus the items in the 2026-12-07 block below.
 
-## Log of earlier tasks (newest entries are at the bottom)
 
 ## Latest: Phase 9.2 slice 1 harness (2026-11-16, PR #54 pending review)
 Branch `research/phase-9-2-slice1-harness` from main 68bd60f. Adds `training_ground/experiments_9_2.py` (the frozen protocol
@@ -147,3 +218,14 @@ CI (Python 3.11, pandas 3.1.1) failed 2 diffusion tests while local runs (pandas
 **Problems / stuck:** (1) Sample size: read-only count of the news store (2026-12-06) gives 436 de-clustered events, 180 in the 40% holdout, below the pre-registered 200, so a run today ends INSUFFICIENT DATA. (2) Timestamp quality: 4,702 of 5,408 rows since 09-01 have microsecond-precision `datetime_utc`, the collector's fetch-time pattern; only 706 look like real publication times (strict view: 101 events, 19 in the holdout). `pub_time_is_fetch_time` is 0 on every row, so it does not catch this. The reaction model needs true publication time. (3) The decay parameter tau is weakly identified (single samples can miss by ~30%; the median over seeds is unbiased).
 **Next steps:** (a) check whether #57 now yields whole-second source timestamps in new rows; (b) re-count in about two weeks (lenient count reaches 200 holdout events around 2026-12-20 at ~4.6 events/day); (c) if only whole-second rows count, write that rule as a dated amendment BEFORE the run, never after seeing numbers; (d) then slice 2 once, then slice 3 (teaching doc and plot). Never lower the 200 bar.
 **Related open issues:** shadow ledger (`python -m core.portfolio_shadow update`) started 2026-11-15, daily launchd job NOT installed, no conclusion before 180 forward days; paper runner last restarted 2026-10-14, so it does not run newer main; desktop "Older" button unverified on a real display; GitHub branch protection not configured; Kalshi collector exit code 3 after sleep; Kalshi 9.2 and Phase 4.3 hold decisions are the owner's; Hawkes lesson continues in the notebook (artifact v16): numerical fitting and the Kalshi timing link are next.
+
+## Older log — 2026-12-08
+
+### Last task — 2026-12-08 — Agent team ("company") design proposal
+**Current task:** design an autonomous agent team (Team Lead, Engineer, Reviewer/QA, Quant Researcher, Risk Officer, Professor) and a guide for training it. Proposal only: `docs/proposals/agent_team.md`, `docs/proposals/training_your_agents.md`.
+**Finished:** assessment of the current setup (owner is the only reviewer; file-area specialists with stale paths; orchestrator runbook still Mac/launch-date based and overridden by cloud task prompts; hand-copied `.claude/agents`; no feedback loop). Owner decision 2026-12-08: **low-risk auto-merge** (Reviewer may merge LOW-tier PRs after green CI; MEDIUM/HIGH stay with the owner). Implemented: docs only, PR open, not merged. Nothing is wired up yet.
+**Also decided 2026-12-08:** six roles (Professor teaches a broad quant curriculum), token-thrifty schedule, board moved to `docs/team/BOARD.md` (open Notion tasks/issues migrated with links; Notion = read-only archive; 15 obsolete issues proposed for closing), Mac snapshot job may run when the laptop is awake.
+**Slice 1 (same PR):** six role files in `.claude/agents/` (team-lead, engineer, reviewer, quant-researcher, risk-officer, professor), `scripts/pr_risk.py` + `tests/test_pr_risk.py` (9 passed), `docs/lessons/CURRICULUM.md`, AGENTS.md/CLAUDE.md auto-merge exception for LOW tier. Implemented and tested; not merged; scheduled tasks NOT yet switched (they still use the old runbook and Notion).
+**Problems / stuck:** branch protection on main is not configured (BOARD T10), so auto-merge relies on the Reviewer checking CI itself. AGENTS.md still says no auto-merge; it changes in slice 1, not before.
+**Next steps:** slice 2 = cloud-only orchestrator runbook; slice 3 = Reviewer/Professor scheduled tasks; slice 4 = Mac snapshot (if approved).
+**Related open issues:** PR #61 (Phase 10.0 review) awaits owner review; plus the items in the 2026-12-07 block below.

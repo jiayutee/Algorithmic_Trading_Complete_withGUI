@@ -100,7 +100,8 @@ class KlineCache:
 
 
 def fetch_range_http(symbol: str, interval: str, start_ms: int, end_ms: int, *, workers: int = 4,
-                     get: Optional[Callable] = None, sleep: Callable[[float], None] = time.sleep) -> List[Row]:
+                     get: Optional[Callable] = None, sleep: Callable[[float], None] = time.sleep,
+                     url: str = SPOT_KLINES) -> List[Row]:
     """Candles with open time in [start_ms, end_ms) from Binance's public REST API, split into 1,000-bar pages fetched by a few
     threads at once (stateless requests, so thread-safe; 4 workers stays well inside Binance's weight limit).
     Retries timeouts and 5xx; on 429/418 it waits as long as Binance asks and tries again."""
@@ -114,7 +115,7 @@ def fetch_range_http(symbol: str, interval: str, start_ms: int, end_ms: int, *, 
         last_exc: Optional[Exception] = None
         for attempt in range(4):
             try:
-                r = get(SPOT_KLINES, params={"symbol": symbol, "interval": interval, "startTime": s, "endTime": e - 1,
+                r = get(url, params={"symbol": symbol, "interval": interval, "startTime": s, "endTime": e - 1,
                                              "limit": PAGE}, timeout=15)
                 if r.status_code in (418, 429):
                     sleep(min(60.0, float(r.headers.get("Retry-After", 2 ** attempt))))

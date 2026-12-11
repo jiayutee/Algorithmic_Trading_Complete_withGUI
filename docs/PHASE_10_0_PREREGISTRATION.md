@@ -107,3 +107,20 @@ instead wait for more data.
 - Events whose 48 h window is incomplete, or whose coin has fewer than 360 hourly bars of history in the 720 before t0, are dropped and counted.
 - Slice 1 implements `diffusion_verdict` exactly as above; tests on synthetic data with a planted signal (recovery, pure-noise false-positive rate,
   a pre-headline move, too few events) are in `tests/test_diffusion_sentiment.py`.
+
+**2026-12-07 (before any real-data run; owner approved in the project thread "Both" on 2026-12-07). Follows the post-merge review
+`docs/artifacts/phase-10-0-prereg-review-2026-12-07.md`. No real-data number had been computed when this was written.**
+- **Timestamp rule (data rule, tightened).** Rule 1 now also drops any headline whose timestamp has a sub-second part. Those are the collector's
+  own fetch times (`datetime.now()`, microsecond precision), late by up to a day, so t0 would land after the reaction. Source publication times
+  are whole seconds. The verdict uses only whole-second, non-midnight rows. The lenient count (fetch-time rows kept) is printed next to it,
+  descriptively, and never decides anything. Known consequence: on 2026-12-06 the strict view had 101 events / 19 in the holdout, so the
+  verdict will be INSUFFICIENT DATA for some time. The 200-event bar is unchanged.
+- **Kernel choice (procedure fix).** The "best non-null kernel" in criteria (a) and (b) is the one with the lowest MSE on the FIT set, not the
+  holdout. Choosing on the holdout and testing on it again would favour the luckiest of three shapes.
+- **Placebo (wording and reporting).** Criterion (c) is two-sided, as implemented: the 95% interval of the pre-event slope must include 0, so
+  drift in EITHER direction before the headline fails it. Next to it the run prints the pre-event slope and its ratio to the post-event beta;
+  a passing (c) with a large ratio is to be read as "too little data to tell", not as a clean result. No pass/fail threshold on the ratio.
+- **Wording.** "Least squares on CAR(h) / s_i" in the Evaluation section is superseded by the 2026-11-22 operationalisation (CAR(h) regressed
+  on beta*s*K(h)); dividing by a small s is not done.
+- Not changed: horizons are pooled unweighted over h = 1..48. Long horizons therefore dominate the fit and tau is weakly identified; kernel
+  parameters stay descriptive, as already stated.

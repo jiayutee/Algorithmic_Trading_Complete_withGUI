@@ -105,9 +105,12 @@ def _tickers_of(value) -> List[str]:
     return [str(v).strip().upper() for v in value if str(v).strip()]
 
 
-def select_headlines(headlines: pd.DataFrame) -> pd.DataFrame:
+def select_headlines(headlines: pd.DataFrame, strict_timestamps: bool = True) -> pd.DataFrame:
     """Rule 1: exactly one *USDT ticker, a non-neutral label, and not a date-only (exactly midnight) timestamp.
-    Needs columns: published (UTC), tickers, label, shock. Returns rows with a single ``ticker`` column."""
+    Amendment 2026-12-07: with ``strict_timestamps`` (the default, and the rule for the verdict) a timestamp with a sub-second part is dropped
+    too. The collector stamps rows it could not date with its own fetch time (``datetime.now()``, microsecond precision), which is late by up
+    to a day; source publication times come in whole seconds. ``strict_timestamps=False`` gives the lenient count, reported descriptively only.
+    Needs columns: published (UTC), tickers, label, shock. Returns rows with a single ``ticker`` column; ``out.attrs`` holds the drop counts."""
     df = headlines.copy()
     df["published"] = pd.to_datetime(df["published"], utc=True, format="ISO8601")
     usdt = df["tickers"].map(lambda v: [t for t in _tickers_of(v) if t.endswith("USDT")])
@@ -116,7 +119,13 @@ def select_headlines(headlines: pd.DataFrame) -> pd.DataFrame:
     df = df[df["label"].astype(str).str.lower() != "neutral"]
     pub = df["published"]
     midnight = (pub.dt.hour == 0) & (pub.dt.minute == 0) & (pub.dt.second == 0) & (pub.dt.microsecond == 0)
-    return df[~midnight].sort_values("published").reset_index(drop=True)[["published", "ticker", "shock"]]
+    fetch_time = ((pub.dt.microsecond != 0) | (pub.dt.nanosecond != 0)) & ~midnight
+    keep = ~midnight & ~fetch_time if strict_timestamps else ~midnight
+    out = df[keep].sort_values("published").reset_index(drop=True)[["published", "ticker", "shock"]]
+    out.attrs["dropped_date_only"] = int(midnight.sum())
+    out.attrs["dropped_fetch_time"] = int(fetch_time.sum()) if strict_timestamps else 0
+    out.attrs["fetch_time_rows_seen"] = int(fetch_time.sum())
+    return out
 
 
 def decluster(df: pd.DataFrame, hours: float = DECLUSTER_HOURS) -> pd.DataFrame:
@@ -150,13 +159,15 @@ def _bar_returns(close: pd.Series) -> pd.Series:
 
 def build_events(headlines: pd.DataFrame, closes: Dict[str, pd.Series]) -> Events:
     """Headlines -> events with abnormal-return paths. ``closes``: ticker -> hourly close, index = bar open time (UTC)."""
-    ev = decluster(select_headlines(headlines))
+    sel = select_headlines(headlines)
+    ev = decluster(sel)
     if MARKET not in closes:
         raise ValueError("BTCUSDT closes are required (market return for the abnormal-return adjustment)")
     rets = {t: _bar_returns(c) for t, c in closes.items()}
     btc = rets[MARKET]
     keep, t0s, tick, ss, cars, pres = 0, [], [], [], [], []
-    dropped = {"no_prices": 0, "short_history": 0, "incomplete_window": 0}
+    dropped = {"no_prices": 0, "short_history": 0, "incomplete_window": 0,
+               "date_only": sel.attrs.get("dropped_date_only", 0), "fetch_time": sel.attrs.get("dropped_fetch_time", 0)}
     hour = pd.Timedelta(hours=1)
     for pub, ticker, shock in zip(ev["published"], ev["ticker"], ev["shock"]):
         if ticker not in rets:
@@ -284,7 +295,10 @@ def diffusion_verdict(fit_ev: Events, hold_ev: Events, n_boot: int = 2000, seed:
         return {"verdict": "INSUFFICIENT DATA", "reason": f"{hold_ev.n} holdout events, need {min_events}", "n_holdout": hold_ev.n}
     fits = {k: fit_kernel(fit_ev, k) for k in KINDS}
     mse = {k: holdout_mse(f, hold_ev) for k, f in fits.items()}
-    best = min((k for k in KINDS if k != "null"), key=lambda k: mse[k])
+    fit_mse = {k: holdout_mse(f, fit_ev) for k, f in fits.items()}
+    # Amendment 2026-12-07: the best kernel is chosen on the FIT set. Choosing it on the holdout and then testing (b) on that same holdout
+    # would pick the luckiest of three shapes and bias (b) towards passing.
+    best = min((k for k in KINDS if k != "null"), key=lambda k: fit_mse[k])
     K = kernel_of(fits[best])
     beta_b = fits[best]["beta"]
 
@@ -314,7 +328,10 @@ def diffusion_verdict(fit_ev: Events, hold_ev: Events, n_boot: int = 2000, seed:
                        ("(c) placebo: the price already moved before the headline", c_ok)) if not v)
     return {"verdict": "DIFFUSION SUPPORTED" if ok else "NOT SUPPORTED", "reason": reason, "best_kernel": best,
             "best_params": fits[best]["params"], "beta_fit": beta_b, "beta_holdout_ci": beta_ci,
-            "mse_gain_vs_null_ci": diff_ci, "pre_slope_ci": pre_ci, "holdout_mse": mse, "n_holdout": hold_ev.n}
+            "mse_gain_vs_null_ci": diff_ci, "pre_slope_ci": pre_ci, "holdout_mse": mse, "fit_mse": fit_mse, "n_holdout": hold_ev.n,
+            # Amendment 2026-12-07, descriptive only: a placebo interval that includes 0 can just mean too little data, so show how big the
+            # pre-event slope is next to the post-event beta (a large ratio with a passing (c) means "underpowered", not "clean").
+            "pre_slope": float(np.mean(pre)), "pre_to_post_ratio": float(np.mean(pre) / beta_b) if beta_b else None}
 
 
 # ------------------------------------------------------------------ synthetic data (slice 1 tests; no real data anywhere)
