@@ -2,7 +2,21 @@
 
 Read this first. After every task, **overwrite the "Last task" block** (keep it under ~25 lines), then move the old block into the log below. Distinguish implemented, tested, merged and deployed. Plan and notebook: [CONTINUATION_PLAN.md](CONTINUATION_PLAN.md), [algotrader_notebook.html](algotrader_notebook.html).
 
-## Last task — 2026-12-10 — Team lead debrief (night of 2026-12-09)
+## Last task — 2026-12-11 — Team lead debrief (night of 2026-12-10)
+**Current task:** nightly debrief (facts from git + GitHub only; no Notion).
+**Auto-merged by the Reviewer pass (00:30 Berlin, LOW, CI "Run pytest (non-GUI)" green on each):** [#68](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/68) board plan 2026-12-09; [#72](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/72) debrief 2026-12-10; [#71](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/71) LESSONS line (lock shared state across asyncio threads). Docs only; no production code merged tonight.
+**Prepared, not merged (CI green):**
+- [#70](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/70) T11 S2a local market-data stream hub (MEDIUM). Engineer pushed 93ee47d (RLock around hub state, network calls outside it, poll loop survives a bad tick, `start()` timeout). Reviewer re-check: APPROVE. **Owner merges.** Not used by any UI, not run on live feeds.
+- [#65](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/65) T2 Kyle's lambda pre-registration (HIGH). Reviewer APPROVE since 2026-12-09. **Owner merges.**
+**No lead brief PR tonight** (no `team/lead-20261210` branch); the work session still finished the #70 fixes from the board.
+**Problems / stuck:** #71 was written in a Reviewer thread and merged by the Reviewer pass after its own APPROVE; the rule says the Reviewer never reviews its own work, so the owner should confirm that is fine for LESSONS lines. Copilot review out of quota. Branch protection on main still off (T10).
+**Weekly scorecard (2026-12-08 → 12-11, PRs #61-#72):** opened 12; auto-merged 4 (#69 Engineer; #68, #72 Lead; #71 Reviewer); owner-merged 5 (#61, #62, #63, #64, #66 owner-led threads); closed unmerged 1 (#67 Lead, superseded, not rejected on merit); reverted 0; open 2 (#65 Researcher, #70 Engineer), both approved and waiting on the owner.
+**Next steps:** owner decides #70 and #65; then T11 S2b (chart page) is next for the Engineer; lead brief should branch from main.
+**Related open issues:** BOARD T1, T2, T10, T11; I9 finding (news inside a bar attached to that bar) still not a board row.
+
+## Log of earlier tasks (newest entries are at the bottom)
+
+## Previous — 2026-12-10 — Team lead debrief (night of 2026-12-09)
 **Current task:** nightly debrief (facts from git + GitHub only; no Notion).
 **Merged tonight:** [#69](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/69) I9: 16 network-free tests for tz-naive news merge + `interval_to_pandas_freq` (LOW, tests only). Auto-merged by the Reviewer pass at 00:30 Berlin, CI "Run pytest (non-GUI)" green. First LOW auto-merge of the agent team. No production code changed.
 **Prepared, not merged (CI green on each):**
@@ -14,8 +28,6 @@ Read this first. After every task, **overwrite the "Last task" block** (keep it 
 **Problems / stuck:** stacked docs PRs (#67 → #68 → this one) keep conflicting on handoff/BOARD; the brief and debrief should branch from main once #68 merges. Copilot review is out of quota (only the Reviewer agent reviews). Branch protection on main still off (T10).
 **Next steps:** Engineer fixes #70 (lock + try/except + test); Reviewer re-checks #68; owner decides #65.
 **Related open issues:** BOARD T1, T2, T10, T11; I9 found that news inside a bar is attached to that bar (leaks if used at bar open) — not yet a board row.
-
-## Log of earlier tasks (newest entries are at the bottom)
 
 ## Previous — 2026-12-09 — Team lead debrief (night of 2026-12-08)
 **Current task:** nightly debrief of the first night of the agent team (facts from git + GitHub only; no Notion).

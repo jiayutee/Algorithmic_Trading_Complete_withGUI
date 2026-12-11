@@ -21,7 +21,7 @@ Moving a row to Done = delete it and add one line to `docs/team/DONE.md` (date, 
 | T8 | Install portfolio-shadow launchd job | blocked: owner | Lead | - | NEEDS MAC; ledger started 2026-11-15, no conclusion before 180 days | - |
 | T9 | Restart paper runner on current main (last restart 2026-10-14) | blocked: owner | Lead | HIGH | Owner OK, then `launchctl kickstart`; NEEDS MAC | - |
 | T10 | GitHub branch protection on main (CI required) | blocked: owner | Lead | - | Needed before auto-merge goes live | - |
-| T11 | Unified market data provider + live charts (all asset classes, fallbacks) | review | Engineer | MED | S2a hub in PR #70: Reviewer CHANGES NEEDED (thread lock, poll loop survives a bad tick); fix, then owner | - |
+| T11 | Unified market data provider + live charts (all asset classes, fallbacks) | review | Engineer | MED | S2a hub in PR #70: fixes pushed, Reviewer APPROVE 2026-12-10; owner merges, then S2b chart page | - |
 
 ## Open issues (bugs and gaps)
 | ID | Issue | Sev | Owner | Risk | Next step | Notion |
