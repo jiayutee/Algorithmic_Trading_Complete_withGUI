@@ -1,7 +1,7 @@
-# Phase 10.1 pre-registration (DRAFT, awaiting owner approval): how much does order flow move crypto prices (Kyle's lambda)?
+# Phase 10.1 pre-registration (APPROVED 2026-12-13): how much does order flow move crypto prices (Kyle's lambda)?
 
 Written 2026-12-08 by the nightly work session (Quant Researcher role, BOARD T2), **before any estimator code exists and before any
-real-data number has been computed.** Status: **DRAFT.** Nothing may be run on real data until the owner approves this file. After approval
+real-data number has been computed.** Status: **APPROVED by the owner on 2026-12-13 ("merge" in the project thread after the walkthrough; decisions a and b at the defaults; no protocol change).** No real-data number exists yet. After approval
 the protocol is frozen; any change is a dated amendment made before the real-data run. Phase 10.1 is a LEARNING exercise (the Kyle's lambda
 lesson is done, see the notebook): the bar is that the owner can read the result and explain it, not only that tests pass.
 
@@ -103,7 +103,7 @@ pi = 0: it fully reverses (a liquidity squeeze that market makers are paid to ab
 Not a trading signal, a forecast or a profit claim. No order path, no change to the paper runner. Nothing tested in this project so far beats
 buy-and-hold after costs (Phases 6.5-6.9); this phase does not test a strategy at all.
 
-## Owner decisions needed (defaults in bold; approve all with "approved, defaults")
+## Owner decisions (resolved 2026-12-13: both defaults accepted)
 a. **Universe = the 8 shadow-ledger coins, window 2024-12-01 to 2026-11-30, 60/40 time split.**
 b. **1h bars, flow normalised by 30-day mean hourly quote volume, 24 h permanence horizon, 0.5 threshold for pi.**
 
