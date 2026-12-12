@@ -1,6 +1,15 @@
-# Unified market data and live charting — Phase 0 proposal (2026-12-08)
+# Unified market data and live charting — plan and status
 
-Status: **owner OK 2026-12-08 (start on free data)**. S1 implemented in PR #64 (not merged). Board row: T11.
+Plan written 2026-12-08 (Phase 0); status last updated **2026-12-13**. Board row: T11. Owner OK 2026-12-08: build it, free data only.
+
+## Status at a glance (2026-12-13)
+| Step | What | State |
+|---|---|---|
+| S1 | `core/market_data`: fallback chains, circuit breaker, any-interval bars, Binance + Binance mirror + Yahoo | **Merged** (PR #64, 2026-12-08). Live-checked on the Mac 2026-12-08: 6/6 symbols, 4/4 quotes, 0.2–0.8 s each. Not used by any screen yet |
+| S2a | Local stream hub `ws://127.0.0.1:8765` (`core/market_data/hub.py`), first app owns it, others attach | **Open, waiting for owner merge** (PR #70, MEDIUM; Reviewer approved, CI green, no conflict). Not used by any screen yet |
+| S2b | Shared lightweight-charts page; Dash "Live Chart (beta)" tab; desktop view behind a setting | **Next** (Engineer, after #70 merges) |
+| S3–S7 | See section 4 | Not started |
+
 Owner ask (2026-12-08): replace the laggy, not-live price charts with one market data provider that covers stocks, crypto,
 forex, futures and options, with fallbacks if one source fails, plus charting, custom scripts, backtesting and paper/live
 execution. Live trading stays disabled behind `brokers/execution_guard.py` throughout.
@@ -96,7 +105,8 @@ Without any keys you still get live crypto and delayed stocks/FX/futures; keys o
 | Slice | What | Tier | Owner merges? |
 |---|---|---|---|
 | S1 | `core/market_data` models, provider protocol, registry with fallback + health, aggregator, Binance + Yahoo providers wrapping existing code; unit tests with fakes. No UI change. | MEDIUM | yes |
-| S2 | Stream hub + shared chart page with vendored lightweight-charts (attribution kept); Dash "Live Chart (beta)" tab and desktop view behind a setting, Plotly stays default | MEDIUM (core) + LOW (UI) | yes |
+| S2a | Stream hub (PR #70): history + live bars/quotes over a localhost websocket | MEDIUM | yes |
+| S2b | Shared chart page with vendored lightweight-charts (attribution kept, row in `THIRD_PARTY_LICENSES.md`); Dash "Live Chart (beta)" tab and desktop view behind a setting, Plotly stays default; must include improvements 1–2 in section 6 | MEDIUM (core) + LOW (UI) | yes |
 | S3 | ccxt crypto fallbacks, Alpaca/Finnhub stock + FX (keys optional); watchlist, order preview and paper marking read the hub | MEDIUM | yes |
 | S4 | Indicators via ta_engine, KLineChart backup engine, drawings persistence, Heikin-Ashi, custom intervals | MEDIUM/LOW | yes |
 | S5 | Options chain fallback (yfinance + Black-Scholes greeks), futures via IBKR opt-in | MEDIUM | yes |
@@ -109,11 +119,36 @@ JS file. `alpaca-py`/`finnhub-python` (Apache-2.0) only if you want those keys i
 
 ## 5. Limits and open questions for the owner
 
-1. Truly live stock/futures data is not free. Free paths: Alpaca IEX (partial volume), Finnhub free WS, Yahoo (delayed/rate-limited).
-   Real consolidated stock or CME futures data needs a paid feed (e.g. IBKR market-data subscription). OK to start free?
-2. The cloud container cannot reach Binance or Yahoo, so live checks run on your Mac; cloud tests use fakes.
+1. Truly live stock/futures data is not free. **Answered 2026-12-08: free data only** (owner rule: no paid feeds or usage-billed APIs
+   without explicit consent). Free paths: Alpaca IEX (partial volume, free key), Finnhub free WS (free key), Yahoo (delayed/rate-limited).
+2. Cloud reach: the Default cloud environment allows `data-api.binance.vision` (the S1 `binance_vision` fallback); `api.binance.com`
+   returns 451 and Yahoo is blocked from the cloud. Yahoo/stock live checks therefore run on the Mac; cloud tests use fakes.
 3. Owner sent links 2026-12-08 for degenview, wickline, opercharts (= OpenCharts) and open-source-tradingview; all four reviewed above. They don't change the plan: the two most complete ones (Wickline, MIT; DegenView, GPL) confirm the lightweight-charts + multi-source design. Wickline is the code reference for S4–S6. "tickview" is still not found.
 4. Make the new chart the default only after you have used it (S2–S4).
+
+## 6. Improvements found so far (to fold into the next slices)
+From the S1 live check, the PR #70 review and the audit. Numbers 1–2 are required for S2b; the rest are tagged with their slice.
+1. **Market-hours status (S2b).** A 2-hour-old AAPL or gold quote after the close is correct, not stale, but must show
+   "Market closed", not "Live". Add a session check per asset kind (crypto 24/7; US equities by exchange hours and holidays;
+   FX Sun 22:00–Fri 22:00 UTC; futures by contract session) and send `market_open` with every quote.
+2. **One time zone (S2b).** Yahoo bars are exchange-local and the hub reads them as UTC (flagged `index_tz`). Convert to UTC inside
+   `core/market_data` (Yahoo returns `gmtoffset`), so the chart never shifts stock or FX candles by hours.
+3. **Real live candles (S3, first item).** PR #70 builds live bars from a quote polled every 2 s: no volume, highs/lows can be missed.
+   Feed the aggregator from trade streams instead (Binance `@trade`/`@aggTrade`; the mirror host serves the same data), keeping
+   the 2 s poll as the fallback.
+4. **One price path (S3).** Move the watchlist (`core/watchlist.py`), order preview and paper marking (`core/paper_marking.py`) onto
+   the hub, then retire `core/live_price_service.py` (one WebSocket per symbol). This is what removes the P&L/price disagreement.
+5. **Partial-bar flag (S2b/S3).** The last bar can still be forming (e.g. EURUSD 1h, O=H=L=C, volume 0). Mark it `forming` so
+   charts draw it differently and backtests never use it.
+6. **Health on screen (S3).** Show `MarketData.status()` (which source is up, cool-downs) in both apps, next to the price badge.
+7. **Cloud-testable fixtures (S3).** Record a small real-data fixture (Binance mirror + one Yahoo response, taken on the Mac) so
+   cloud CI can test parsing against real payloads, not only fakes.
+8. **Free keys only (S3).** Alpaca IEX and Finnhub stay opt-in with free-tier keys; nothing that bills per use.
+
+## 7. Will the overnight team pick this up?
+Yes, through BOARD row T11: the work session takes `ready`/`review` rows each night. Today T11 waits on the owner merging PR #70;
+after that the Engineer's next item is S2b (with improvements 1–2), then S3 (3, 4, 6, 7, 8). Anything MEDIUM or HIGH still waits
+for the owner to merge.
 
 Sources: [lightweight-charts](https://github.com/tradingview/lightweight-charts), [TradeX-chart](https://github.com/tradex-app/TradeX-chart),
 [OpenCharts](https://github.com/dylanpersonguy/OpenCharts), [Wickline](https://github.com/keptaduona/wickline), [DegenView](https://github.com/degenview/degenview), [open-source-tradingview](https://github.com/saifullahshafin/open-source-tradingview),
