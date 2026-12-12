@@ -2,7 +2,47 @@
 
 Read this first. After every task, **overwrite the "Last task" block** (keep it under ~25 lines), then move the old block into the log below. Distinguish implemented, tested, merged and deployed. Plan and notebook: [CONTINUATION_PLAN.md](CONTINUATION_PLAN.md), [algotrader_notebook.html](algotrader_notebook.html).
 
-## Last task — 2026-12-08 — Unified market data (T11): Phase 0 proposal + slice S1
+## Last task — 2026-12-11 — Team lead debrief (night of 2026-12-10)
+**Current task:** nightly debrief (facts from git + GitHub only; no Notion).
+**Auto-merged by the Reviewer pass (00:30 Berlin, LOW, CI "Run pytest (non-GUI)" green on each):** [#68](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/68) board plan 2026-12-09; [#72](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/72) debrief 2026-12-10; [#71](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/71) LESSONS line (lock shared state across asyncio threads). Docs only; no production code merged tonight.
+**Prepared, not merged (CI green):**
+- [#70](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/70) T11 S2a local market-data stream hub (MEDIUM). Engineer pushed 93ee47d (RLock around hub state, network calls outside it, poll loop survives a bad tick, `start()` timeout). Reviewer re-check: APPROVE. **Owner merges.** Not used by any UI, not run on live feeds.
+- [#65](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/65) T2 Kyle's lambda pre-registration (HIGH). Reviewer APPROVE since 2026-12-09. **Owner merges.**
+**No lead brief PR tonight** (no `team/lead-20261210` branch); the work session still finished the #70 fixes from the board.
+**Problems / stuck:** #71 was written in a Reviewer thread and merged by the Reviewer pass after its own APPROVE; the rule says the Reviewer never reviews its own work, so the owner should confirm that is fine for LESSONS lines. Copilot review out of quota. Branch protection on main still off (T10).
+**Weekly scorecard (2026-12-08 → 12-11, PRs #61-#72):** opened 12; auto-merged 4 (#69 Engineer; #68, #72 Lead; #71 Reviewer); owner-merged 5 (#61, #62, #63, #64, #66 owner-led threads); closed unmerged 1 (#67 Lead, superseded, not rejected on merit); reverted 0; open 2 (#65 Researcher, #70 Engineer), both approved and waiting on the owner.
+**Next steps:** owner decides #70 and #65; then T11 S2b (chart page) is next for the Engineer; lead brief should branch from main.
+**Related open issues:** BOARD T1, T2, T10, T11; I9 finding (news inside a bar attached to that bar) still not a board row.
+
+## Log of earlier tasks (newest entries are at the bottom)
+
+## Previous — 2026-12-10 — Team lead debrief (night of 2026-12-09)
+**Current task:** nightly debrief (facts from git + GitHub only; no Notion).
+**Merged tonight:** [#69](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/69) I9: 16 network-free tests for tz-naive news merge + `interval_to_pandas_freq` (LOW, tests only). Auto-merged by the Reviewer pass at 00:30 Berlin, CI "Run pytest (non-GUI)" green. First LOW auto-merge of the agent team. No production code changed.
+**Prepared, not merged (CI green on each):**
+- [#70](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/70) T11 S2a local market-data stream hub (MEDIUM, owner merges). Reviewer: CHANGES NEEDED: hub state shared across event-loop and worker threads without a lock, and one failing tick ends the poll loop (all charts lose their feed); plus `start()` timeout handling. Engineer to fix next session. Not used by any UI, not run on live feeds.
+- [#65](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/65) T2 Kyle's lambda pre-registration (HIGH). Reviewer re-check: APPROVE (all 5 items fixed). Waits on the owner.
+- [#68](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/68) board plan 2026-12-09 + last night's debrief (LOW). Reviewer asked for fixes; author pushed them at 00:30; needs a Reviewer re-check, then may auto-merge. This PR is stacked on it.
+- [#71](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/71) LESSONS line from the #70 review (LOW, Reviewer-authored, so the Reviewer won't merge it; owner or next pass).
+**Closed unmerged:** [#67](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/67) debrief 2026-12-09, superseded by #68 (conflicted with main after #61 merged).
+**Problems / stuck:** stacked docs PRs (#67 → #68 → this one) keep conflicting on handoff/BOARD; the brief and debrief should branch from main once #68 merges. Copilot review is out of quota (only the Reviewer agent reviews). Branch protection on main still off (T10).
+**Next steps:** Engineer fixes #70 (lock + try/except + test); Reviewer re-checks #68; owner decides #65.
+**Related open issues:** BOARD T1, T2, T10, T11; I9 found that news inside a bar is attached to that bar (leaks if used at bar open) — not yet a board row.
+
+## Previous — 2026-12-09 — Team lead debrief (night of 2026-12-08)
+**Current task:** nightly debrief of the first night of the agent team (facts from git + GitHub only; no Notion).
+**Merged tonight (all by the owner, CI "Run pytest (non-GUI)" green on each):** [#62](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/62) agent team roles/risk tiers/file board (MEDIUM);
+[#63](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/63) handoff (LOW); [#66](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/66) board: obsolete issues closed (LOW);
+[#64](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/64) T11 slice S1 `core/market_data` + binance_vision crypto fallback (merged, not used by any UI yet, not run against live feeds).
+No LOW PR was auto-merged by the Reviewer tonight.
+**Open, waiting on the owner (HIGH tier, owner merges):**
+- [#65](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/65) T2 Kyle's lambda pre-registration (draft). Reviewer: CHANGES NEEDED (5 items); Researcher pushed fixes in 1f6a212; CI green. Needs a Reviewer re-check, then the owner.
+- [#61](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/61) Phase 10.0 review + amendment + fit-set kernel. Reviewer + Risk Officer: APPROVE; main re-merged at 23:30 (301fac8), no conflict, CI green. Owner merged it later on 2026-12-09 (2ef75bd).
+**Problems / stuck:** the work session reported it ran in an environment where both binance.vision hosts were refused (the Default env allows them), so check the project's cloud environment is still "Default". Branch protection on main still off (T10).
+**Next steps:** Reviewer re-checks #65; owner decides #61; lead brief picks T11 S2 (stream hub + chart page) or I9 (small LOW test task, good first auto-merge).
+**Related open issues:** BOARD T1, T2, T10, T11; I3 blocks T1.
+
+## Previous — 2026-12-08 — Unified market data (T11): Phase 0 proposal + slice S1
 **Current task:** one market data provider for all asset classes with fallbacks, replacing laggy/not-live charts. Plan: `docs/proposals/unified_market_data.md` (owner OK'd 2026-12-08: "S1 on free data").
 **Finished (implemented + tested, NOT merged, NOT used by any UI yet):** `core/market_data/` = models (Bar, Quote, BarsResult, QuoteResult), provider contract, `MarketData` registry (ordered fallback chain per asset kind; per-provider circuit breaker reusing `news_health.SourceHealthRegistry`; empty answers don't open the circuit; stale crypto quotes >60 s fall through; every step recorded in `attempts`), aggregator (any interval incl. 45m/3h/2d, epoch/Monday-aligned buckets, trade->bar builder that never rewrites closed bars), providers Binance (kline cache + ticker) and Yahoo (chart API; futures flagged delayed). Default chains: crypto binance -> binance_vision (data-api.binance.vision mirror; api.binance.com gives 451 from cloud) -> yahoo; stock/etf/index/fx/future yahoo.
 **Repo links (owner, later 2026-12-08):** Wickline (MIT, Electron + lightweight-charts) = best code reference; DegenView (GPL, Rust) = run standalone only; open-source-tradingview (AGPL, curl|sh installer) and OpenCharts (MIT, early) = reference only. Plan unchanged.
@@ -11,9 +51,7 @@ Read this first. After every task, **overwrite the "Last task" block** (keep it 
 **Next steps:** S2 = local stream hub + shared lightweight-charts page (vendored, attribution kept), Dash beta tab + desktop view behind a setting.
 **Related open issues:** PR #61 awaits owner; board T5 (desktop chart freeze, same root cause as the temp-file redraw).
 
-## Log of earlier tasks (newest entries are at the bottom)
-
-## Previous — 2026-12-08 — Phase 10.0 review, dated amendment and code fix (PR #61, awaiting owner)
+## Previous — 2026-12-08 — Phase 10.0 review, dated amendment and code fix (PR #61, merged 2026-12-09)
 **Current task:** Phase 10.0 news diffusion. PR #61 = post-merge review of the pre-registration (PR #56) + the owner-approved dated amendment 2026-12-07 + matching code.
 **Finished (implemented, tested, not merged):** review [phase-10-0-prereg-review-2026-12-07.md](artifacts/phase-10-0-prereg-review-2026-12-07.md); amendment in `docs/PHASE_10_0_PREREGISTRATION.md`; `core/diffusion_sentiment.py`: fetch-time (sub-second) timestamps dropped by default (counts in `Events.dropped`, lenient count descriptive only), best kernel chosen on fit-set MSE, pre-event slope and pre/post ratio reported. 2 new tests; `tests/test_diffusion_sentiment.py` 27 passed; CI green before the merge of main. 2026-12-08: merged origin/main (agent team, PR #62) into the branch; conflicts were docs only (CLAUDE.md schedule text, this file).
 **Problems / stuck:** sample size. Strict timestamp rule: 101 events / 19 holdout on 2026-12-06, far below the 200 bar, so slice 2 will be INSUFFICIENT DATA for some time.
