@@ -6,3 +6,4 @@ One line per finished task: `date · ID · task · PR`. Older history: the Notio
 2026-12-09 · I9 · tests for tz-naive news merge + `interval_to_pandas_freq` (Reviewer auto-merge) · #69
 2026-12-10 · team · board plan 2026-12-09, debrief 2026-12-10, LESSONS line (Reviewer auto-merge) · #68, #72, #71
 2026-12-11 · team · debrief 2026-12-11 (Reviewer auto-merge) · #73
+2026-12-13 · T2 prereg · Phase 10.1 Kyle's lambda pre-registration merged by owner (estimator still to do, T2 stays open) · #65

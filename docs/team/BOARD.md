@@ -17,11 +17,11 @@ Moving a row to Done = delete it and add one line to `docs/team/DONE.md` (date, 
 | T4 | Phase 9.2 Kalshi model vs implied probability: real-data run | blocked: Mac data | Researcher | HIGH | Slice 1 harness merged (PR #54, 2026-11-17); one run on the Kalshi DB; NEEDS MAC | [row](https://app.notion.com/p/3c7d2ab050d98173926ef8a0b3601888) |
 | T5 | Desktop chart/status-bar freeze after data load | blocked: owner | Engineer | LOW | Owner runs desktop app with DEBUG logging until it recurs; logging already in place | [row](https://app.notion.com/p/3b7d2ab050d981d49f91f58515a4fd53) |
 | T6 | Phase 5.2 Dash futures contract + margin panel | blocked: owner | Engineer | LOW | Owner picks spec source: hand table (dated) or IBKR live | [row](https://app.notion.com/p/3add2ab050d981b1bfa5cf16bfe424b0) |
-| T7 | UI design slices 3-6 (numbers+fit, blotter, guard rails, workspaces) | blocked: owner | Engineer | LOW | Owner picks first slice (3 recommended); review artifact in project memory | - |
+| T7 | UI design slices 3-6 (numbers+fit, blotter, guard rails, workspaces) | blocked: owner | Engineer | LOW | Owner picks first slice (3 recommended); menu in `docs/artifacts/design-review3-2026-12-07.md` | - |
 | T8 | Install portfolio-shadow launchd job | blocked: owner | Lead | - | NEEDS MAC; ledger started 2026-11-15, no conclusion before 180 days | - |
 | T9 | Restart paper runner on current main (last restart 2026-10-14) | blocked: owner | Lead | HIGH | Owner OK, then `launchctl kickstart`; NEEDS MAC | - |
 | T10 | GitHub branch protection on main (CI required) | blocked: owner | Lead | - | Needed before auto-merge goes live | - |
-| T11 | Unified market data provider + live charts (all asset classes, fallbacks) | review | Engineer | MED | Owner merges S2a (PR #70); then S2b chart page incl. improvements 1–2 in `docs/proposals/unified_market_data.md` §6 | - |
+| T11 | Unified market data provider + live charts (all asset classes, fallbacks) | review | Engineer | MED | S2a hub in PR #70: CI green, Reviewer APPROVE; owner merges, then S2b chart page incl. improvements 1–2 in `docs/proposals/unified_market_data.md` §6 | - |
 
 ## Open issues (bugs and gaps)
 | ID | Issue | Sev | Owner | Risk | Next step | Notion |
@@ -41,3 +41,5 @@ Moving a row to Done = delete it and add one line to `docs/team/DONE.md` (date, 
 ## Nightly log
 The Daily Log moves to the "Last task" block in `docs/handoff.md` (current state) and Telegram (the nightly summary).
 No per-night rows: they were ~3 KB a night of mostly repeated text that every run had to re-read.
+2026-12-12 · team · debrief 2026-12-12 (Reviewer auto-merge) · #74
+2026-12-13 · T2 · Kyle's lambda pre-registration (owner merge) · #65
