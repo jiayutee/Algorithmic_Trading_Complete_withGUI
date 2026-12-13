@@ -2,7 +2,22 @@
 
 Read this first. After every task, **overwrite the "Last task" block** (keep it under ~25 lines), then move the old block into the log below. Distinguish implemented, tested, merged and deployed. Plan and notebook: [CONTINUATION_PLAN.md](CONTINUATION_PLAN.md), [algotrader_notebook.html](algotrader_notebook.html).
 
-## Last task — 2026-12-12 — Team lead debrief (night of 2026-12-11)
+## Last task — 2026-12-13 — Team lead debrief (night of 2026-12-12)
+**Current task:** nightly debrief (facts from git + GitHub only; no Notion).
+**Auto-merged by the Reviewer pass (00:29 Berlin, LOW, CI "Run pytest (non-GUI)" green):** [#74](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/74) debrief 2026-12-12 (docs only).
+**Owner-merged (00:48 Berlin):** [#65](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/65) T2 Kyle's lambda pre-registration (HIGH, CI green, Reviewer APPROVE). Pre-registration only: no estimator code and no result yet.
+**Prepared, not merged (CI green on each):**
+- [#70](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/70) T11 S2a local market-data stream hub (MEDIUM). Engineer merged main into the branch (bebeae6), BOARD conflict gone, now mergeable; Reviewer re-check: APPROVE stands. **Owner merges.** Not used by any UI, not run on live feeds.
+- [#75](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/75) T11 plan status + improvements list (docs, from an owner thread). Awaits review.
+- [#76](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/76) [LOW] design review #3 (T7 slice menu) in repo (docs, from an owner thread). Awaits Reviewer pass.
+**No lead brief PR tonight.** The #70 conflict fix was the only work-session output.
+**Problems / stuck:** Engineer reports 2 failures in `tests/test_experiments_9_2.py` that also fail on main (local run; CI job green), not yet a board row. Branch protection on main still off (T10). Copilot review out of quota.
+**Next steps:** owner decides #70; Researcher starts T2 slice 1 (synthetic harness); after #70 merges, T11 S2b (chart page).
+**Related open issues:** BOARD T2, T10, T11; I9 finding (news inside a bar attached to that bar) still not a board row.
+
+## Log of earlier tasks (newest entries are at the bottom)
+
+## Previous — 2026-12-12 — Team lead debrief (night of 2026-12-11)
 **Current task:** nightly debrief (facts from git + GitHub only; no Notion).
 **Auto-merged by the Reviewer pass (00:29 Berlin, LOW, CI "Run pytest (non-GUI)" green):** [#73](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/73) debrief 2026-12-11 (docs only). No production code merged tonight.
 **Prepared, not merged:**
@@ -12,8 +27,6 @@ Read this first. After every task, **overwrite the "Last task" block** (keep it 
 **Problems / stuck:** both code PRs have waited on the owner since 2026-12-09/10; BOARD edits in task PRs keep causing conflicts with the debrief PRs. Branch protection on main still off (T10). Copilot review out of quota.
 **Next steps:** owner decides #65 and #70; Engineer resolves the #70 conflict; then T11 S2b (chart page).
 **Related open issues:** BOARD T1, T2, T10, T11; I9 finding (news inside a bar attached to that bar) still not a board row.
-
-## Log of earlier tasks (newest entries are at the bottom)
 
 ## Previous — 2026-12-11 — Team lead debrief (night of 2026-12-10)
 **Current task:** nightly debrief (facts from git + GitHub only; no Notion).

@@ -21,7 +21,7 @@ Moving a row to Done = delete it and add one line to `docs/team/DONE.md` (date, 
 | T8 | Install portfolio-shadow launchd job | blocked: owner | Lead | - | NEEDS MAC; ledger started 2026-11-15, no conclusion before 180 days | - |
 | T9 | Restart paper runner on current main (last restart 2026-10-14) | blocked: owner | Lead | HIGH | Owner OK, then `launchctl kickstart`; NEEDS MAC | - |
 | T10 | GitHub branch protection on main (CI required) | blocked: owner | Lead | - | Needed before auto-merge goes live | - |
-| T11 | Unified market data provider + live charts (all asset classes, fallbacks) | review | Engineer | MED | S2a hub in PR #70: Reviewer APPROVE; BOARD conflict with main to resolve; owner merges, then S2b chart page | - |
+| T11 | Unified market data provider + live charts (all asset classes, fallbacks) | review | Engineer | MED | S2a hub in PR #70: conflict fixed (bebeae6), CI green, Reviewer APPROVE; owner merges, then S2b chart page | - |
 
 ## Open issues (bugs and gaps)
 | ID | Issue | Sev | Owner | Risk | Next step | Notion |
@@ -41,3 +41,5 @@ Moving a row to Done = delete it and add one line to `docs/team/DONE.md` (date, 
 ## Nightly log
 The Daily Log moves to the "Last task" block in `docs/handoff.md` (current state) and Telegram (the nightly summary).
 No per-night rows: they were ~3 KB a night of mostly repeated text that every run had to re-read.
+2026-12-12 · team · debrief 2026-12-12 (Reviewer auto-merge) · #74
+2026-12-13 · T2 · Kyle's lambda pre-registration (owner merge) · #65
