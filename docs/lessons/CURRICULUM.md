@@ -11,7 +11,8 @@ The order is a proposal; the owner can reorder any time. Each lesson ties to rea
 | 3 | Hawkes processes (events that trigger events) | In progress | Phase 10.2 (BOARD T3), notebook 10.2 |
 
 Hawkes steps: intensity λ(t) with μ, α, β ✓ · branching ratio n = α/β and family size 1/(1−n) ✓ · long-run rate μ/(1−n) ✓ ·
-log-likelihood ✓ · numerical fitting (one check question open) · **next: reading n from a real fit** · then the Kalshi timing link.
+log-likelihood ✓ · numerical fitting ✓ · Kalshi timing link ✓ (check question open) · **next: reading n from a real fit**
+(confidence interval, n near 1 = suspect, AIC vs Poisson). Review sheet: `docs/lessons/03-hawkes.md`.
 
 ## Next tracks (proposed order)
 4. **Returns, volatility and fat tails:** log returns, why daily vol scales with √t, why crashes are more common than a normal curve says.

@@ -12,16 +12,16 @@ Moving a row to Done = delete it and add one line to `docs/team/DONE.md` (date, 
 | ID | Task | Status | Owner | Risk | Next step | Notion |
 |---|---|---|---|---|---|---|
 | T1 | Phase 10.0 news diffusion: slice 2, one real-data run | blocked: data + owner | Researcher | HIGH | PR #61 merged 2026-12-09; re-count events ~2026-12-20; run needs ≥200 holdout events and true pub times; NEEDS MAC | [row](https://app.notion.com/p/3c7d2ab050d9813abeabeb17773fbc87) |
-| T2 | Phase 10.1 Kyle's lambda estimator + teaching doc | review | Researcher | HIGH | Slice 1 harness in [PR #79](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/79); FINDING: dD in the 24 h fit biases pi down, owner decides an amendment BEFORE slice 2 (real run) | [row](https://app.notion.com/p/3c7d2ab050d981b58d2ec1bdd6397ce0) |
+| T2 | Phase 10.1 Kyle's lambda estimator + teaching doc | doing | Researcher | HIGH | Prereg APPROVED + merged 2026-12-13 ([PR #65](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/65)); tonight (2026-12-13): slice 1 synthetic harness; real run in the cloud (data-api.binance.vision) | [row](https://app.notion.com/p/3c7d2ab050d981b58d2ec1bdd6397ce0) |
 | T3 | Phase 10.2 Hawkes process fit + teaching doc | hold | Researcher | HIGH | Wait until the Hawkes lesson is finished (Professor) | [row](https://app.notion.com/p/3c7d2ab050d9816c95b2e39d904df259) |
 | T4 | Phase 9.2 Kalshi model vs implied probability: real-data run | blocked: Mac data | Researcher | HIGH | Slice 1 harness merged (PR #54, 2026-11-17); one run on the Kalshi DB; NEEDS MAC | [row](https://app.notion.com/p/3c7d2ab050d98173926ef8a0b3601888) |
 | T5 | Desktop chart/status-bar freeze after data load | blocked: owner | Engineer | LOW | Owner runs desktop app with DEBUG logging until it recurs; logging already in place | [row](https://app.notion.com/p/3b7d2ab050d981d49f91f58515a4fd53) |
 | T6 | Phase 5.2 Dash futures contract + margin panel | blocked: owner | Engineer | LOW | Owner picks spec source: hand table (dated) or IBKR live | [row](https://app.notion.com/p/3add2ab050d981b1bfa5cf16bfe424b0) |
-| T7 | UI design slices 3-6 (numbers+fit, blotter, guard rails, workspaces) | blocked: owner | Engineer | LOW | Owner picks first slice (3 recommended); review artifact in project memory | - |
+| T7 | UI design slices 3-6 (numbers+fit, blotter, guard rails, workspaces) | blocked: owner | Engineer | LOW | Owner picks first slice (3 recommended); menu in `docs/artifacts/design-review3-2026-12-07.md` | - |
 | T8 | Install portfolio-shadow launchd job | blocked: owner | Lead | - | NEEDS MAC; ledger started 2026-11-15, no conclusion before 180 days | - |
 | T9 | Restart paper runner on current main (last restart 2026-10-14) | blocked: owner | Lead | HIGH | Owner OK, then `launchctl kickstart`; NEEDS MAC | - |
 | T10 | GitHub branch protection on main (CI required) | blocked: owner | Lead | - | Needed before auto-merge goes live | - |
-| T11 | Unified market data provider + live charts (all asset classes, fallbacks) | review | Engineer | MED | S2a hub in PR #70: Reviewer APPROVE; BOARD conflict with main to resolve; owner merges, then S2b chart page | - |
+| T11 | Unified market data provider + live charts (all asset classes, fallbacks) | review | Engineer | MED | S2a hub in PR #70: conflict fixed (bebeae6), CI green, Reviewer APPROVE; owner merges, then S2b chart page | - |
 
 ## Open issues (bugs and gaps)
 | ID | Issue | Sev | Owner | Risk | Next step | Notion |
@@ -41,3 +41,5 @@ Moving a row to Done = delete it and add one line to `docs/team/DONE.md` (date, 
 ## Nightly log
 The Daily Log moves to the "Last task" block in `docs/handoff.md` (current state) and Telegram (the nightly summary).
 No per-night rows: they were ~3 KB a night of mostly repeated text that every run had to re-read.
+2026-12-12 · team · debrief 2026-12-12 (Reviewer auto-merge) · #74
+2026-12-13 · T2 · Kyle's lambda pre-registration (owner merge) · #65
