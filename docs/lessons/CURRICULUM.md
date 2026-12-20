@@ -12,7 +12,7 @@ The order is a proposal; the owner can reorder any time. Each lesson ties to rea
 
 Hawkes steps: intensity λ(t) with μ, α, β ✓ · branching ratio n = α/β and family size 1/(1−n) ✓ · long-run rate μ/(1−n) ✓ ·
 log-likelihood ✓ · numerical fitting ✓ · Kalshi timing link ✓ (check question open) · **next: reading n from a real fit**
-(confidence interval, n near 1 = suspect, AIC vs Poisson). Review sheet: `docs/lessons/03-hawkes.md`.
+(confidence interval, n near 1 = suspect, AIC vs Poisson). Review sheet: `docs/lessons/03-hawkes.md` (2026-12-20: added "when does Hawkes win?" preview; check questions 3-5 await answers).
 
 ## Next tracks (proposed order)
 4. **Returns, volatility and fat tails:** log returns, why daily vol scales with √t, why crashes are more common than a normal curve says.

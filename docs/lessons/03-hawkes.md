@@ -59,6 +59,16 @@ A fit prints numbers like `n = 0.55 ± 0.08`. Three questions turn that into a d
    Poisson wins: with only 3 events, the better score does not pay for two extra parameters.
    Lesson: a Hawkes fit on a handful of events proves nothing. Phase 10.2 needs hundreds of events per series.
 
+### Preview, part 2 (added 2026-12-20): when does Hawkes win?
+Rule of thumb from AIC: each extra parameter costs 1 point of log L. Hawkes has 2 more than Poisson (α, β),
+so it must improve log L by **more than 2** to win. Above it improved by −5.66 − (−6.61) = 0.95: not enough.
+Now repeat the same 3-event bunch **10 times**, 10 h apart (30 events, window 100 h). By 10 h later the
+excitement has faded (e^(−20) ≈ 0), so each bunch scores almost exactly like the first one:
+- Poisson μ = 0.3 (still the best flat rate, 30/100): log L ≈ 10 × (−6.61) = **−66.1**, AIC = 2 + 132.2 = **134.2**
+- Hawkes (same μ, α, β): log L ≈ 10 × (−5.66) = **−56.6**, AIC = 6 + 113.2 = **119.2**
+Hawkes now wins by 15 AIC points. Same pattern, more evidence: the gain grows with the data, the 4-point
+parameter cost does not. That is why Phase 10.2 needs hundreds of events before reading n.
+
 ## Common mistake
 Reading a high n as "news moves prices a lot". n is about **timing** (events cause more events), not about the
 **size** of price moves. A process can cluster strongly (n = 0.8) while each move is tiny. Size is Kyle's lambda
@@ -70,6 +80,7 @@ territory (Lesson 2); timing is Hawkes.
 3. (Open from the live session) n = 0.55, β = 2/h. One hour after a headline and no follow-up yet: how many
    follow-ups are still expected?
 4. (Preview) A fit on 400 news events gives n = 0.97 ± 0.02. What do you check before believing it?
+5. (Preview) Poisson log L = −120.0, Hawkes log L = −118.5. Which wins on AIC?
 
 ---
 
@@ -80,3 +91,4 @@ territory (Lesson 2); timing is Hawkes.
 3. 0.55·e^(−2·1) = 0.55 × 0.135 ≈ **0.07**. The burst is almost certainly over.
 4. That n is close to 1: test whether a time-varying background (hour of day, weekday, a trend) explains it, compare
    fits on each half of the data, and compare AIC against that richer-background model, not only against flat Poisson.
+5. **Poisson.** Hawkes gains 1.5 in log L, less than the 2 it needs: AIC Poisson = 2 + 240 = 242, Hawkes = 6 + 237 = 243.
