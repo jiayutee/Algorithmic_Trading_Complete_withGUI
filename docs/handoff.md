@@ -2,7 +2,21 @@
 
 Read this first. After every task, **overwrite the "Last task" block** (keep it under ~25 lines), then move the old block into the log below. Distinguish implemented, tested, merged and deployed. Plan and notebook: [CONTINUATION_PLAN.md](CONTINUATION_PLAN.md), [algotrader_notebook.html](algotrader_notebook.html).
 
-## Last task — 2026-12-15 — Team lead debrief (night of 2026-12-14)
+## Last task — 2026-12-20 — Borrow Dexter ideas into AI research (owner thread)
+**Current task:** owner asked whether "Dexter" ([virattt/dexter](https://github.com/virattt/dexter), MIT, TypeScript LLM research agent) was integrated (it was not), approved borrowing ideas only. No Dexter code copied, so no THIRD_PARTY_LICENSES row.
+**Implemented + unit-tested (not merged, not deployed):** `core/ai_research.py` guard rails, all free (no new keys or paid services):
+- JSONL audit of every Groq call: `logs/ai_research/YYYY-MM-DD.jsonl` (`AI_RESEARCH_LOG_DIR`, off: `AI_RESEARCH_AUDIT=0`).
+- Hourly call budget `AI_RESEARCH_MAX_CALLS_PER_HOUR` (default 60) and a 1 h cache so identical research requests are not re-sent.
+- Deterministic self-check: numbers in the model's answer that are not in the input are flagged; confidence capped at 0.5, so such a reading never colours a Market Context event (threshold 0.6).
+- Fixed eval set `training_ground/ai_research_eval.json` (12 headlines, agreed answers) + `python -m core.ai_research eval` (needs free `GROQ_API_KEY`; reports accuracy and false directional calls).
+**Tested:** `tests/test_ai_research.py` 24 passed in the cloud container. Full suite not run here (container lacks backtrader etc.); CI decides.
+**Problems / stuck:** eval not yet run against the live model (no key in the cloud). Eval answers are a 12-item sanity check, not a performance claim.
+**Next steps:** owner reviews/merges the PR; run `python -m core.ai_research eval` once on the Mac and record the score.
+**Related open issues:** none on BOARD.
+
+## Log of earlier tasks (newest entries are at the bottom)
+
+## Previous — 2026-12-15 — Team lead debrief (night of 2026-12-14)
 **Current task:** nightly debrief (facts from git + GitHub only; no Notion).
 **Auto-merged by the Reviewer pass (00:29 Berlin, LOW, CI "Run pytest (non-GUI)" green on each):** [#81](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/81) LESSONS line: leave shared BOARD rows to the nightly lead; [#82](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/82) debrief 2026-12-14; [#75](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/75) T11 plan status + improvements list (`docs/proposals/unified_market_data.md` §6). Docs only; no production code merged tonight.
 **Prepared, not merged (CI green on each):**
@@ -12,8 +26,6 @@ Read this first. After every task, **overwrite the "Last task" block** (keep it 
 **Problems / stuck:** two MEDIUM PRs have waited on the owner since 2026-12-10/13, which stalls T2 slice 2 and T11 S2b. Branch protection on main still off (T10). Copilot review out of quota. `tests/test_experiments_9_2.py` local failures and the I9 finding are still not board rows.
 **Next steps:** owner decides #79 (+ pi amendment) and #70; then T2 slice 2 (real run on data-api.binance.vision) and T11 S2b (chart page incl. §6 improvements 1–2).
 **Related open issues:** BOARD T2, T10, T11.
-
-## Log of earlier tasks (newest entries are at the bottom)
 
 ## Previous — 2026-12-14 — Team lead debrief (night of 2026-12-13)
 **Current task:** nightly debrief (facts from git + GitHub only; no Notion).

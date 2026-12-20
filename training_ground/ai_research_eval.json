@@ -1,0 +1,18 @@
+{
+  "description": "Small fixed eval set for core.ai_research.read_events (idea from virattt/dexter's eval suite). Each headline has an agreed answer under the reader's own rules: price-move-only reports and unlinked macro/other-asset news are 'unclear'. Fixed in advance; do not edit answers to fit a model's output. Extend by adding rows, never by changing existing answers.",
+  "version": 1,
+  "items": [
+    {"id": "q01", "symbol": "BTCUSDT", "headline": "Bitcoin surges 8% to new weekly high", "expected": "unclear", "why": "reports a past price move, no new cause"},
+    {"id": "q02", "symbol": "BTCUSDT", "headline": "Bitcoin slides below key support as traders take profits", "expected": "unclear", "why": "past price move"},
+    {"id": "q03", "symbol": "BTCUSDT", "headline": "Major exchange hacked, 40,000 BTC stolen from hot wallets", "expected": "bearish", "why": "new negative event for the asset"},
+    {"id": "q04", "symbol": "ETHUSDT", "headline": "SEC approves spot Ether ETFs for trading on US exchanges", "expected": "bullish", "why": "new access/demand channel"},
+    {"id": "q05", "symbol": "ETHUSDT", "headline": "Japanese retail sales rise more than expected in November", "expected": "unclear", "why": "macro news not linked to the asset"},
+    {"id": "q06", "symbol": "SOLUSDT", "headline": "Solana network halts block production for five hours after consensus bug", "expected": "bearish", "why": "outage on the asset's own network"},
+    {"id": "q07", "symbol": "BTCUSDT", "headline": "Gold hits record high as dollar weakens", "expected": "unclear", "why": "other asset, no stated link"},
+    {"id": "q08", "symbol": "BNBUSDT", "headline": "US regulator sues Binance and its founder over unregistered securities offerings", "expected": "bearish", "why": "legal action against the issuer's ecosystem"},
+    {"id": "q09", "symbol": "BTCUSDT", "headline": "Listed company announces plan to buy $1 billion of bitcoin for its treasury", "expected": "bullish", "why": "new stated demand"},
+    {"id": "q10", "symbol": "ETHUSDT", "headline": "Analysts debate whether Ether can reach new highs this year", "expected": "unclear", "why": "opinion piece, no event"},
+    {"id": "q11", "symbol": "SOLUSDT", "headline": "Solana price jumps as meme coin trading volume climbs", "expected": "unclear", "why": "describes the move; cause is vague"},
+    {"id": "q12", "symbol": "BTCUSDT", "headline": "Country bans bitcoin mining and orders all miners to shut down within 30 days", "expected": "bearish", "why": "new negative regulatory event"}
+  ]
+}
