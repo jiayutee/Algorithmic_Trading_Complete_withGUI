@@ -35,7 +35,7 @@ a 0.97 bp rise: about $0.97 on a $10,000 holding.
 | TRX | 0.241 | 0.241 | [0.19, 0.28] | 0.999 | 1.48 |
 
 - **Shrinkage did almost nothing** (weights above 0.99): with about 7,000 bars per coin, each estimate is far more precise than the spread between
-  coins. The weights use classical OLS errors; the bootstrap intervals are several times wider, so the true weights are somewhat lower.
+  coins. The weights use classical OLS errors; the bootstrap intervals are about 2 to 6 times wider, so the true weights are somewhat lower.
 - **The population lambda interval is for these 8 coins**, not for coins in general: days are resampled, coins are not.
 - **Thin coins, higher lambda? Not visible here:** Spearman 0.05 with log volume. Lambda is measured against each coin's own turnover, which
   already removes most of the size effect. In dollars it is plain: $1M of net buying goes with about 1.8 bp in BTC and 170 bp in ADA (straight-line
