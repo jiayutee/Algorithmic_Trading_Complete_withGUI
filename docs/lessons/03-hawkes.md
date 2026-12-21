@@ -81,7 +81,8 @@ Live notes with the same content: [Hawkes process lesson notes](https://claude.a
 | Q5 | 7 Dec (owner) | What is mean lambda / μ/(1 − n)? | Long-run average rate = outside rate × cluster size 1/(1 − n): 2 × 2 = 4/day. |
 | Q6 | 7 Dec | Events evenly spaced at 1, 5, 9 h: which model wins? | Poisson: no bunching, so α → 0. |
 | Q7 | 7 Dec | 10 fits: nine n ≈ 0.55, one n ≈ 0.95 scoring higher? | Suspect 0.95 (boundary artefact); check score gap, fit each half. |
-| Q8 | 21 Dec | n = 0.30 ± 0.20: clustering clearly real? | Open (answer: no, −0.10 to 0.70 includes 0). |
+| Q8 | 21 Dec (owner) | Why is generation i of follow-ups nⁱ? | Every event, follow-ups included, adds the same boost, so each triggers n children: 100 → 50 → 25 (n = 0.5); total 100/(1 − n) = 200. |
+| Q9 | 21 Dec | n = 0.30 ± 0.20: clustering clearly real? | Open (answer: no, −0.10 to 0.70 includes 0). |
 
 Open from the check questions below: 1, 3 (Kalshi), 4 and 5 (after the AIC step).
 
