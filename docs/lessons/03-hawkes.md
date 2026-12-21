@@ -69,6 +69,30 @@ excitement has faded (e^(−20) ≈ 0), so each bunch scores almost exactly like
 Hawkes now wins by 15 AIC points. Same pattern, more evidence: the gain grows with the data, the 4-point
 parameter cost does not. That is why Phase 10.2 needs hundreds of events before reading n.
 
+## Question log (all lessons so far, oldest first)
+Live notes with the same content: [Hawkes process lesson notes](https://claude.ai/artifact/Xw2zfR7EVXkjinwN8B41Um) (Claude Doc, updated each step).
+
+| # | When | Question | Answer |
+|---|---|---|---|
+| Q1 | Nov (notebook) | Does a large β cool a burst fast or slow? | Fast: 1/β is the fading time (β = 4/h → ~15 min). |
+| Q2 | Nov (notebook) | Why are α and β separate? | α = jump size, β = how long it lasts. n = 0.5 can be α = 2, β = 4 (15 min) or α = 0.25, β = 0.5 (2 h). |
+| Q3 | Nov (notebook) | Poisson vs Hawkes in plain words? | Poisson: steady, independent. Hawkes: each event raises the chance of more, so events bunch. |
+| Q4 | 7 Dec | μ = 2/day, n = 0.5: events in 10 days? | Owner answered 12 (added the cluster once). Correct: 20 outside events × 2 = **40**. |
+| Q5 | 7 Dec (owner) | What is mean lambda / μ/(1 − n)? | Long-run average rate = outside rate × cluster size 1/(1 − n): 2 × 2 = 4/day. |
+| Q6 | 7 Dec | Events evenly spaced at 1, 5, 9 h: which model wins? | Poisson: no bunching, so α → 0. |
+| Q7 | 7 Dec | 10 fits: nine n ≈ 0.55, one n ≈ 0.95 scoring higher? | Suspect 0.95 (boundary artefact); check score gap, fit each half. |
+| Q8 | 21 Dec (owner) | Why is generation i of follow-ups nⁱ? | Every event, follow-ups included, adds the same boost, so each triggers n children: 100 → 50 → 25 (n = 0.5); total 100/(1 − n) = 200. |
+| Q9 | 21 Dec (owner) | How do you derive μ/(1 − n) from total follow-ups? | Window T: μT outside events × cluster 1/(1 − n) = μT/(1 − n); ÷ T → μ/(1 − n). Shortcut: rate = μ + n·rate. |
+| Q10 | 21 Dec (owner) | Where does the log-likelihood formula come from? | Tiny slices dt: event slice ≈ λ·dt, empty slice ≈ e^(−λ·dt). Multiply all, take log: Σ log λ(tᵢ) − ∫λ dt (+ N·log dt, same for every model, dropped). |
+| Q11 | 21 Dec (owner) | What is the formula for Poisson? | Flat rate λ = μ (Hawkes with α = 0). Expected events μT; log L = N·log μ − μT (3·log 0.3 − 3 = −6.61); best μ = N/T. P(k in T) = (μT)^k e^(−μT)/k!. |
+| Q12 | 21 Dec (owner) | Fitting sounds like ML training? | Yes: ML minimises a loss that is usually minus a log-likelihood; here we maximise log L. Differences: 3 interpretable parameters, little overfitting, standard errors. |
+| Q13 | 21 Dec (owner) | How does the fast-scoring recursion work? | R = leftover boost of all earlier events (units of α). Next event: old R fades and the previous event adds 1, both over the same gap: R(tᵢ) = e^(−β·gap)(R(tᵢ₋₁) + 1). β = 1, events 0, 0.5, 0.8 → R(0.8) = 1.19 = e^(−0.8) + e^(−0.3). |
+| Q14 | 21 Dec (owner) | Is the Kalshi-section β the Hawkes β? | Yes, the fitted fading speed. Not the finance beta (co-movement with BTC, Phase 10.0). |
+| Q15 | 21 Dec (owner) | SE formula: σ/√N? | σ/√N is for an average. For a fitted parameter: SE = 1/√(−d²log L/dθ²) at the top. Poisson: SE(μ) = √N/T = μ/√N (N = 3, T = 10 → 0.17). Several parameters: invert the Hessian; SE(n) follows from α, β. |
+| Q16 | 21 Dec | n = 0.30 ± 0.20: clustering clearly real? | Open (answer: no, −0.10 to 0.70 includes 0). |
+
+Open from the check questions below: 1, 3 (Kalshi), 4 and 5 (after the AIC step).
+
 ## Common mistake
 Reading a high n as "news moves prices a lot". n is about **timing** (events cause more events), not about the
 **size** of price moves. A process can cluster strongly (n = 0.8) while each move is tiny. Size is Kyle's lambda
