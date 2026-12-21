@@ -1,4 +1,4 @@
-# Phase 10.1 pre-registration (APPROVED 2026-12-13): how much does order flow move crypto prices (Kyle's lambda)?
+# Phase 10.1 pre-registration (APPROVED 2026-12-13; amendment A1 2026-12-21): how much does order flow move crypto prices (Kyle's lambda)?
 
 Written 2026-12-08 by the nightly work session (Quant Researcher role, BOARD T2), **before any estimator code exists and before any
 real-data number has been computed.** Status: **APPROVED by the owner on 2026-12-13 ("merge" in the project thread after the walkthrough; decisions a and b at the defaults; no protocol change).** No real-data number exists yet. After approval
@@ -108,4 +108,13 @@ a. **Universe = the 8 shadow-ledger coins, window 2024-12-01 to 2026-11-30, 60/4
 b. **1h bars, flow normalised by 30-day mean hourly quote volume, 24 h permanence horizon, 0.5 threshold for pi.**
 
 ## Amendments
-None yet.
+**A1 (2026-12-21, approved by the owner in the project thread: "ok, and merge it"; made BEFORE any real-data number exists).**
+The 24 h regression (lambda24) no longer contains the bounce term dD; the same-bar regression (lambda) keeps it.
+- **Why:** the slice-1 harness (PR #79) showed that dD in the 24 h regression biases pi down whenever earlier flow reverses inside
+  the 24 h window. dD_t = D_t - D_{t-1} carries the previous bar's side; the 25-bar sum contains that bar's slide-back; the fit uses
+  dD to explain it, and because dD also moves with x_t, it takes credit from lambda24. On synthetic data with planted pi = 0 / 0.5 / 1
+  the original setting read about -0.50 / 0.25 / 1.00 (pi = 0.5 would have been called MOSTLY TRANSITORY); without dD in the 24 h fit
+  it read about -0.02 / 0.49 / 1.01.
+- **Changed:** only the controls of the lambda24 regression ("same controls" becomes "coin intercepts and coin lambdas, no dD").
+  Everything else (data, window, split, shrinkage, bootstrap, thresholds, verdict rule) is unchanged.
+- **Reported alongside, descriptive only:** pi with dD in the 24 h fit (the original setting), so the size of the difference is visible.
