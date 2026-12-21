@@ -88,7 +88,8 @@ Live notes with the same content: [Hawkes process lesson notes](https://claude.a
 | Q12 | 21 Dec (owner) | Fitting sounds like ML training? | Yes: ML minimises a loss that is usually minus a log-likelihood; here we maximise log L. Differences: 3 interpretable parameters, little overfitting, standard errors. |
 | Q13 | 21 Dec (owner) | How does the fast-scoring recursion work? | R = leftover boost of all earlier events (units of α). Next event: old R fades and the previous event adds 1, both over the same gap: R(tᵢ) = e^(−β·gap)(R(tᵢ₋₁) + 1). β = 1, events 0, 0.5, 0.8 → R(0.8) = 1.19 = e^(−0.8) + e^(−0.3). |
 | Q14 | 21 Dec (owner) | Is the Kalshi-section β the Hawkes β? | Yes, the fitted fading speed. Not the finance beta (co-movement with BTC, Phase 10.0). |
-| Q15 | 21 Dec | n = 0.30 ± 0.20: clustering clearly real? | Open (answer: no, −0.10 to 0.70 includes 0). |
+| Q15 | 21 Dec (owner) | SE formula: σ/√N? | σ/√N is for an average. For a fitted parameter: SE = 1/√(−d²log L/dθ²) at the top. Poisson: SE(μ) = √N/T = μ/√N (N = 3, T = 10 → 0.17). Several parameters: invert the Hessian; SE(n) follows from α, β. |
+| Q16 | 21 Dec | n = 0.30 ± 0.20: clustering clearly real? | Open (answer: no, −0.10 to 0.70 includes 0). |
 
 Open from the check questions below: 1, 3 (Kalshi), 4 and 5 (after the AIC step).
 
