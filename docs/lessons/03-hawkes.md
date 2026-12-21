@@ -69,6 +69,22 @@ excitement has faded (e^(−20) ≈ 0), so each bunch scores almost exactly like
 Hawkes now wins by 15 AIC points. Same pattern, more evidence: the gain grows with the data, the 4-point
 parameter cost does not. That is why Phase 10.2 needs hundreds of events before reading n.
 
+## Question log (all lessons so far, oldest first)
+Live notes with the same content: [Hawkes process lesson notes](https://claude.ai/artifact/Xw2zfR7EVXkjinwN8B41Um) (Claude Doc, updated each step).
+
+| # | When | Question | Answer |
+|---|---|---|---|
+| Q1 | Nov (notebook) | Does a large β cool a burst fast or slow? | Fast: 1/β is the fading time (β = 4/h → ~15 min). |
+| Q2 | Nov (notebook) | Why are α and β separate? | α = jump size, β = how long it lasts. n = 0.5 can be α = 2, β = 4 (15 min) or α = 0.25, β = 0.5 (2 h). |
+| Q3 | Nov (notebook) | Poisson vs Hawkes in plain words? | Poisson: steady, independent. Hawkes: each event raises the chance of more, so events bunch. |
+| Q4 | 7 Dec | μ = 2/day, n = 0.5: events in 10 days? | Owner answered 12 (added the cluster once). Correct: 20 outside events × 2 = **40**. |
+| Q5 | 7 Dec (owner) | What is mean lambda / μ/(1 − n)? | Long-run average rate = outside rate × cluster size 1/(1 − n): 2 × 2 = 4/day. |
+| Q6 | 7 Dec | Events evenly spaced at 1, 5, 9 h: which model wins? | Poisson: no bunching, so α → 0. |
+| Q7 | 7 Dec | 10 fits: nine n ≈ 0.55, one n ≈ 0.95 scoring higher? | Suspect 0.95 (boundary artefact); check score gap, fit each half. |
+| Q8 | 21 Dec | n = 0.30 ± 0.20: clustering clearly real? | Open (answer: no, −0.10 to 0.70 includes 0). |
+
+Open from the check questions below: 1, 3 (Kalshi), 4 and 5 (after the AIC step).
+
 ## Common mistake
 Reading a high n as "news moves prices a lot". n is about **timing** (events cause more events), not about the
 **size** of price moves. A process can cluster strongly (n = 0.8) while each move is tiny. Size is Kyle's lambda
