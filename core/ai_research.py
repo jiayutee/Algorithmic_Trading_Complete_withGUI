@@ -35,6 +35,7 @@ import datetime as _dt
 import json
 import os
 import re
+import threading
 import time
 from pathlib import Path
 from typing import Any
@@ -47,8 +48,21 @@ _REPO_ROOT = Path(__file__).resolve().parent.parent
 MAX_CALLS_PER_HOUR_DEFAULT = 60
 SELF_CHECK_CONFIDENCE_CAP = 0.5
 _REQUEST_TTL_S = 3600
+CACHE_MAX_ENTRIES = 500            # per cache; oldest entries are dropped beyond this so a long-running Dash process stays small
 _call_times: collections.deque = collections.deque()
+_call_lock = threading.Lock()      # Dash serves callbacks on threads: check-and-reserve must be one step
 _note_cache: dict = {}
+
+
+def _cache_put(cache: dict, key, value, ttl_s: float) -> None:
+    """Store (now, value) under key, dropping expired entries and then the oldest beyond CACHE_MAX_ENTRIES."""
+    now = time.time()
+    for k in [k for k, (ts, _) in cache.items() if now - ts >= ttl_s]:
+        cache.pop(k, None)
+    cache.pop(key, None)
+    cache[key] = (now, value)
+    while len(cache) > CACHE_MAX_ENTRIES:
+        cache.pop(next(iter(cache)))
 _NUMBER_RE = re.compile(r"\d+(?:[.,]\d+)*")
 
 
@@ -73,14 +87,18 @@ def _take_call_slot() -> bool:
         limit = int(os.getenv("AI_RESEARCH_MAX_CALLS_PER_HOUR", MAX_CALLS_PER_HOUR_DEFAULT))
     except ValueError:
         limit = MAX_CALLS_PER_HOUR_DEFAULT
-    now = time.monotonic()
-    while _call_times and now - _call_times[0] > 3600:
-        _call_times.popleft()
-    if len(_call_times) >= limit:
+    with _call_lock:
+        now = time.monotonic()
+        while _call_times and now - _call_times[0] > 3600:
+            _call_times.popleft()
+        if len(_call_times) >= limit:
+            spent = True
+        else:
+            _call_times.append(now)
+            spent = False
+    if spent:
         logger.warning("AI research call budget (%d/hour) spent; skipping the model call", limit)
-        return False
-    _call_times.append(now)
-    return True
+    return not spent
 
 
 def _numbers(text: str) -> set:
@@ -196,7 +214,7 @@ def research_event(
     note = _build_note(row, model, user_content)
     _audit({**audit, "raw": content, "result": note, "latency_s": round(time.monotonic() - started, 2)})
     if note is not None:
-        _note_cache[cache_key] = (time.time(), note)
+        _cache_put(_note_cache, cache_key, note, _REQUEST_TTL_S)
     return note
 
 
@@ -353,7 +371,7 @@ def read_events(items: list, symbol: str, *, api_key: str | None = None, model: 
             reading = _parse_reading(row, model, f"{item['headline']} {item.get('summary') or ''}")
             if reading:
                 out[item["id"]] = reading
-                _reading_cache[(model,) + _reading_key(symbol, item["headline"])] = (now, reading)
+                _cache_put(_reading_cache, (model,) + _reading_key(symbol, item["headline"]), reading, READING_TTL_S)
     return out
 
 

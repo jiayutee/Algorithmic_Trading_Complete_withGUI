@@ -2,9 +2,21 @@
 
 Read this first. After every task, **overwrite the "Last task" block** (keep it under ~25 lines), then move the old block into the log below. Distinguish implemented, tested, merged and deployed. Plan and notebook: [CONTINUATION_PLAN.md](CONTINUATION_PLAN.md), [algotrader_notebook.html](algotrader_notebook.html).
 
-## Last task — 2026-12-20 — Borrow Dexter ideas into AI research (owner thread)
+## Last task — 2026-12-21 — AI research follow-up (owner thread)
+**Current task:** Reviewer nits on PR #84 plus an owner-approved UI line. PR #84 (Dexter-inspired guard rails) was owner-merged 2026-12-21 (fb6146d).
+**Implemented + unit-tested (not merged, not deployed):**
+- `core/ai_research.py`: both caches (research notes, chart readings) drop expired entries on write and keep at most `CACHE_MAX_ENTRIES` (500); the hourly call budget check-and-reserve now runs under a `threading.Lock` (Dash callbacks run on threads).
+- `dash_app/news_context.py`: when the self-check flags an answer, the AI research note and the model-reading block show "Self-check: number(s) not in the supplied text: ... Confidence capped at 50%".
+**Tested:** `tests/test_ai_research.py` + `tests/test_news_context.py` 49 passed in the cloud container (new: cache cap, 20-thread budget test, UI line shown/hidden). Full suite on CI.
+**Problems / stuck:** none. Eval (`python -m core.ai_research eval`) still not run against the live model.
+**Next steps:** owner merges; `git pull` in the Mac checkout to use it; run the eval once on the Mac.
+**Related open issues:** none on BOARD.
+
+## Log of earlier tasks (newest entries are at the bottom)
+
+## Previous — 2026-12-20 — Borrow Dexter ideas into AI research (owner thread)
 **Current task:** owner asked whether "Dexter" ([virattt/dexter](https://github.com/virattt/dexter), MIT, TypeScript LLM research agent) was integrated (it was not), approved borrowing ideas only. No Dexter code copied, so no THIRD_PARTY_LICENSES row.
-**Implemented + unit-tested (not merged, not deployed):** `core/ai_research.py` guard rails, all free (no new keys or paid services):
+**Implemented + unit-tested (owner-merged 2026-12-21 as PR #84, fb6146d; not deployed to the Mac checkout):** `core/ai_research.py` guard rails, all free (no new keys or paid services):
 - JSONL audit of every Groq call: `logs/ai_research/YYYY-MM-DD.jsonl` (`AI_RESEARCH_LOG_DIR`, off: `AI_RESEARCH_AUDIT=0`).
 - Hourly call budget `AI_RESEARCH_MAX_CALLS_PER_HOUR` (default 60) and a 1 h cache so identical research requests are not re-sent.
 - Deterministic self-check: numbers in the model's answer that are not in the input are flagged; confidence capped at 0.5, so such a reading never colours a Market Context event (threshold 0.6).
@@ -13,8 +25,6 @@ Read this first. After every task, **overwrite the "Last task" block** (keep it 
 **Problems / stuck:** eval not yet run against the live model (no key in the cloud). Eval answers are a 12-item sanity check, not a performance claim.
 **Next steps:** owner reviews/merges the PR; run `python -m core.ai_research eval` once on the Mac and record the score.
 **Related open issues:** none on BOARD.
-
-## Log of earlier tasks (newest entries are at the bottom)
 
 ## Previous — 2026-12-15 — Team lead debrief (night of 2026-12-14)
 **Current task:** nightly debrief (facts from git + GitHub only; no Notion).
