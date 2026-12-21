@@ -12,16 +12,88 @@ the existing sentiment-pipeline label (see core/sentiment.py), and to say
 hypothesis for the reader to check, never a forecast, trading signal, or
 verified causal claim -- consistent with core/news_interpretation.py's
 `conditional_bias_basis` / `limitations` fields.
+
+Guard rails (ideas borrowed from virattt/dexter, MIT; no code copied):
+- Audit trail: every model call is appended as one JSON line to
+  ``logs/ai_research/YYYY-MM-DD.jsonl`` (override ``AI_RESEARCH_LOG_DIR``,
+  off with ``AI_RESEARCH_AUDIT=0``): input, raw answer, parsed result, error,
+  latency. Lets anyone check what a note was based on.
+- Call budget: at most ``AI_RESEARCH_MAX_CALLS_PER_HOUR`` (default 60) model
+  calls per process; a repeated identical request inside an hour is served from
+  a cache instead of calling again (no runaway loops on the free tier).
+- Self-check: a deterministic check (no extra model call) flags numbers in the
+  model's answer that do not appear in the supplied text. A flagged answer has
+  its confidence capped at ``SELF_CHECK_CONFIDENCE_CAP`` so it can never colour
+  a chart event (see ``READING_MIN_CONFIDENCE``).
+- Eval set: ``python -m core.ai_research eval`` scores the batch reader on
+  ``training_ground/ai_research_eval.json`` (headlines with agreed answers).
 """
 from __future__ import annotations
 
+import collections
+import datetime as _dt
 import json
 import os
+import re
+import time
+from pathlib import Path
 from typing import Any
 
 import requests
 
 from core.logger import logger
+
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+MAX_CALLS_PER_HOUR_DEFAULT = 60
+SELF_CHECK_CONFIDENCE_CAP = 0.5
+_REQUEST_TTL_S = 3600
+_call_times: collections.deque = collections.deque()
+_note_cache: dict = {}
+_NUMBER_RE = re.compile(r"\d+(?:[.,]\d+)*")
+
+
+def _audit(record: dict) -> None:
+    """Append one JSON line describing a model call. Never raises."""
+    if os.getenv("AI_RESEARCH_AUDIT", "").strip().lower() in ("0", "false", "no"):
+        return
+    try:
+        folder = Path(os.getenv("AI_RESEARCH_LOG_DIR") or _REPO_ROOT / "logs" / "ai_research")
+        folder.mkdir(parents=True, exist_ok=True)
+        now = _dt.datetime.now(_dt.timezone.utc)
+        line = json.dumps({"ts": now.isoformat(timespec="seconds"), **record}, default=str, ensure_ascii=False)
+        with open(folder / f"{now:%Y-%m-%d}.jsonl", "a", encoding="utf-8") as fh:
+            fh.write(line + "\n")
+    except Exception as exc:  # noqa: BLE001 -- auditing must never break the caller
+        logger.warning("AI research audit write failed: %s", exc)
+
+
+def _take_call_slot() -> bool:
+    """Reserve one model call within the hourly budget; False when the budget is spent."""
+    try:
+        limit = int(os.getenv("AI_RESEARCH_MAX_CALLS_PER_HOUR", MAX_CALLS_PER_HOUR_DEFAULT))
+    except ValueError:
+        limit = MAX_CALLS_PER_HOUR_DEFAULT
+    now = time.monotonic()
+    while _call_times and now - _call_times[0] > 3600:
+        _call_times.popleft()
+    if len(_call_times) >= limit:
+        logger.warning("AI research call budget (%d/hour) spent; skipping the model call", limit)
+        return False
+    _call_times.append(now)
+    return True
+
+
+def _numbers(text: str) -> set:
+    return {n.replace(",", "") for n in _NUMBER_RE.findall(text or "")}
+
+
+def self_check(answer_texts: list, source_text: str) -> list:
+    """Deterministic check of a model answer against its input. Returns a list of issues (empty = passed).
+
+    Flags numbers (prices, percentages, amounts, dates) that the answer states but the supplied text does not,
+    the most common way a summarising model invents facts."""
+    invented = sorted(_numbers(" ".join(t or "" for t in answer_texts)) - _numbers(source_text))
+    return [f"number(s) not in the supplied text: {', '.join(invented[:5])}"] if invented else []
 
 _GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 _TIMEOUT_S = 12
@@ -88,6 +160,15 @@ def research_event(
         f"Summary: {summary[:800] if summary else '(none supplied)'}"
     )
 
+    cache_key = (model, user_content)
+    cached = _note_cache.get(cache_key)
+    if cached and time.time() - cached[0] < _REQUEST_TTL_S:
+        return cached[1]
+    if not _take_call_slot():
+        return None
+
+    started, content, row = time.monotonic(), None, None
+    audit = {"kind": "research_event", "model": model, "symbol": symbol, "input": user_content}
     try:
         resp = requests.post(
             _GROQ_URL,
@@ -109,8 +190,17 @@ def research_event(
         row = json.loads(content)
     except Exception as exc:  # pragma: no cover - network/API failures
         logger.warning("Groq AI research call failed, skipping: %s", exc)
+        _audit({**audit, "raw": content, "error": str(exc), "latency_s": round(time.monotonic() - started, 2)})
         return None
 
+    note = _build_note(row, model, user_content)
+    _audit({**audit, "raw": content, "result": note, "latency_s": round(time.monotonic() - started, 2)})
+    if note is not None:
+        _note_cache[cache_key] = (time.time(), note)
+    return note
+
+
+def _build_note(row: Any, model: str, source_text: str) -> dict[str, Any] | None:
     if not isinstance(row, dict):
         return None
 
@@ -130,6 +220,9 @@ def research_event(
     if not isinstance(corroboration, list):
         corroboration = []
     corroboration = [str(item).strip() for item in corroboration if str(item).strip()][:5]
+    issues = self_check([reasoning, contrary_view], source_text)
+    if issues:
+        confidence = min(confidence, SELF_CHECK_CONFIDENCE_CAP)
 
     return {
         "method": f"ai-research-groq-{model}",
@@ -143,6 +236,7 @@ def research_event(
             "Not independently verified, not a forecast, not a trading signal. "
             "May hallucinate despite instructions; corroborate before acting."
         ),
+        "self_check": {"passed": not issues, "issues": issues},
     }
 
 
@@ -151,7 +245,6 @@ def research_event(
 # aid, not a forecast: nothing here has been shown to predict price (Phase 13.1 found the rule labels untestable; these
 # have not been tested at all).
 import hashlib
-import time
 
 READING_CHUNK = 10                 # headlines per request: keeps each answer short and the free-tier token use low
 READING_MAX_TOKENS = 4000          # reasoning models spend part of this on hidden thinking (see _MAX_TOKENS)
@@ -180,7 +273,7 @@ def _reading_key(symbol: str, headline: str) -> tuple:
     return (symbol, hashlib.sha1(" ".join((headline or "").lower().split()).encode()).hexdigest())
 
 
-def _parse_reading(row: dict, model: str) -> dict | None:
+def _parse_reading(row: dict, model: str, source_text: str = "") -> dict | None:
     bias = str(row.get("bias", "")).strip().lower()
     reason = str(row.get("reason") or "").strip()
     if bias not in _ALLOWED_BIAS or not reason:
@@ -189,8 +282,12 @@ def _parse_reading(row: dict, model: str) -> dict | None:
         confidence = float(row.get("confidence", 0.0))
     except (TypeError, ValueError):
         confidence = 0.0
-    return {"bias": bias, "confidence": max(0.0, min(1.0, confidence)), "reason": reason[:240],
-            "method": f"model-reading-groq-{model}"}
+    confidence = max(0.0, min(1.0, confidence))
+    issues = self_check([reason], source_text) if source_text else []
+    if issues:
+        confidence = min(confidence, SELF_CHECK_CONFIDENCE_CAP)
+    return {"bias": bias, "confidence": confidence, "reason": reason[:240],
+            "method": f"model-reading-groq-{model}", "self_check": {"passed": not issues, "issues": issues}}
 
 
 def read_events(items: list, symbol: str, *, api_key: str | None = None, model: str | None = None,
@@ -218,22 +315,29 @@ def read_events(items: list, symbol: str, *, api_key: str | None = None, model: 
         lines = "\n".join(
             f"{i + 1}. {it['headline'].strip()}" + (f" -- {it['summary'].strip()[:200]}" if (it.get("summary") or "").strip() else "")
             for i, it in enumerate(chunk))
+        if not _take_call_slot():
+            break
+        user_content = f"Asset: {symbol}\n\nHeadlines:\n{lines}"
+        audit, t0, rows = {"kind": "read_events", "model": model, "symbol": symbol, "input": user_content}, time.monotonic(), None
         try:
             resp = requests.post(
                 _GROQ_URL, headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
                 json={"model": model, "temperature": 0.0, "max_tokens": READING_MAX_TOKENS,
                       "response_format": {"type": "json_object"},
                       "messages": [{"role": "system", "content": _READING_PROMPT},
-                                   {"role": "user", "content": f"Asset: {symbol}\n\nHeadlines:\n{lines}"}]},
+                                   {"role": "user", "content": user_content}]},
                 timeout=max(5.0, min(25.0, deadline_s - (time.monotonic() - started))))
             if resp.status_code == 429:
                 logger.warning("Groq rate limit hit during model readings; skipping the rest")
+                _audit({**audit, "error": "HTTP 429", "latency_s": round(time.monotonic() - t0, 2)})
                 break
             resp.raise_for_status()
             rows = json.loads(resp.json()["choices"][0]["message"]["content"])["results"]
         except Exception as exc:  # noqa: BLE001 -- one bad chunk must not lose the rest
             logger.warning("Groq model-reading call failed, skipping this chunk: %s", exc)
+            _audit({**audit, "error": str(exc), "latency_s": round(time.monotonic() - t0, 2)})
             continue
+        _audit({**audit, "result": rows, "latency_s": round(time.monotonic() - t0, 2)})
         if not isinstance(rows, list):
             continue
         seen = set()
@@ -245,9 +349,67 @@ def read_events(items: list, symbol: str, *, api_key: str | None = None, model: 
             if not 1 <= idx <= len(chunk) or idx in seen or not isinstance(row, dict):
                 continue
             seen.add(idx)
-            reading = _parse_reading(row, model)
+            item = chunk[idx - 1]
+            reading = _parse_reading(row, model, f"{item['headline']} {item.get('summary') or ''}")
             if reading:
-                item = chunk[idx - 1]
                 out[item["id"]] = reading
                 _reading_cache[(model,) + _reading_key(symbol, item["headline"])] = (now, reading)
     return out
+
+
+# --------------------------------------------------------------------- eval set
+EVAL_PATH = _REPO_ROOT / "training_ground" / "ai_research_eval.json"
+
+
+def score_eval(items: list, readings: dict) -> dict:
+    """Score readings ({id: reading}) against the eval items' expected answers. Pure function, no network.
+
+    ``false_directional`` counts items whose agreed answer is 'unclear' but the model made a bullish/bearish call
+    at or above READING_MIN_CONFIDENCE -- the error that would wrongly colour a chart event."""
+    rows, correct, false_dir, answered = [], 0, 0, 0
+    for it in items:
+        r = readings.get(it["id"])
+        got = r["bias"] if r else None
+        coloured = bool(r) and r["bias"] in ("bullish", "bearish") and r["confidence"] >= READING_MIN_CONFIDENCE
+        answered += got is not None
+        correct += got == it["expected"]
+        false_dir += it["expected"] == "unclear" and coloured
+        rows.append({"id": it["id"], "expected": it["expected"], "got": got,
+                     "confidence": r["confidence"] if r else None, "ok": got == it["expected"]})
+    n = len(items)
+    return {"n": n, "answered": answered, "correct": correct, "accuracy": round(correct / n, 3) if n else None,
+            "false_directional": false_dir, "rows": rows}
+
+
+def run_eval(path: Path = EVAL_PATH, **kwargs) -> dict:
+    """Run read_events over the eval file (one request per symbol group, free tier) and score it."""
+    items = json.loads(Path(path).read_text())["items"]
+    readings: dict = {}
+    for sym in sorted({it["symbol"] for it in items}):
+        group = [{"id": it["id"], "headline": it["headline"], "summary": ""} for it in items if it["symbol"] == sym]
+        readings.update(read_events(group, sym, **kwargs))
+    result = score_eval(items, readings)
+    _audit({"kind": "eval", "model": kwargs.get("model") or os.getenv("GROQ_MODEL", "openai/gpt-oss-120b"),
+            "result": {k: v for k, v in result.items() if k != "rows"}})
+    return result
+
+
+def _main(argv: list | None = None) -> int:
+    import argparse
+    parser = argparse.ArgumentParser(prog="python -m core.ai_research")
+    parser.add_argument("command", choices=["eval"])
+    parser.add_argument("--file", default=str(EVAL_PATH))
+    args = parser.parse_args(argv)
+    if not readings_enabled():
+        print("GROQ_API_KEY not set or AI_RESEARCH_ENABLED=false: nothing to evaluate (free-tier key: console.groq.com/keys)")
+        return 2
+    res = run_eval(Path(args.file))
+    for row in res["rows"]:
+        print(f"{row['id']}  expected={row['expected']:<8} got={str(row['got']):<8} {'ok' if row['ok'] else 'MISS'}")
+    print(f"accuracy {res['correct']}/{res['n']} ({res['accuracy']}), answered {res['answered']}, "
+          f"false directional calls {res['false_directional']}. Small fixed set: a sanity check, not a performance claim.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(_main())
