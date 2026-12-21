@@ -305,3 +305,28 @@ def test_eval_cli_without_key_exits_cleanly(monkeypatch, capsys):
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
     assert ar._main(["eval"]) == 2
     assert "GROQ_API_KEY" in capsys.readouterr().out
+
+
+def test_caches_are_capped_and_drop_expired_entries(monkeypatch):
+    monkeypatch.setattr(ar, "CACHE_MAX_ENTRIES", 3)
+    cache = {"old": (0.0, "expired")}
+    for i in range(5):
+        ar._cache_put(cache, f"k{i}", i, ttl_s=3600)
+    assert "old" not in cache and list(cache) == ["k2", "k3", "k4"]
+
+
+def test_call_budget_holds_under_concurrent_callers(monkeypatch):
+    import threading
+    monkeypatch.setenv("AI_RESEARCH_MAX_CALLS_PER_HOUR", "5")
+    granted, barrier = [], threading.Barrier(20)
+
+    def worker():
+        barrier.wait()
+        granted.append(ar._take_call_slot())
+
+    threads = [threading.Thread(target=worker) for _ in range(20)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert sum(granted) == 5

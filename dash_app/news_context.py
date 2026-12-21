@@ -58,6 +58,15 @@ def safe_url(value):
         return None
 
 
+def self_check_note(result):
+    """One line saying why a model answer's confidence was capped, or None when the self-check passed / is absent."""
+    check = (result or {}).get('self_check') or {}
+    if check.get('passed', True) or not check.get('issues'):
+        return None
+    return html.P('Self-check: ' + '; '.join(check['issues']) + '. Confidence capped at 50%, so this answer '
+                  'cannot colour the event.', className='context-note context-self-check')
+
+
 def ai_research_block(ai_research):
     if ai_research is None:
         return html.P('No AI research fetched for this event yet. Use "Get AI research on selected '
@@ -67,6 +76,7 @@ def ai_research_block(ai_research):
         html.P(ai_research['reasoning']),
         html.P('Reading: ' + ai_research['conditional_bias'].capitalize() +
                ' · confidence {:.0%}'.format(ai_research['confidence'])),
+        self_check_note(ai_research),
         html.Strong('How this could be wrong'), html.P(ai_research['contrary_view']),
         html.Strong('Verify before acting'), html.Ul([html.Li(w) for w in ai_research['corroboration_needed']]) if
             ai_research['corroboration_needed'] else html.P('Not supplied by the model.'),
@@ -83,6 +93,7 @@ def model_reading_block(event):
         html.P('{} · {:.0%} confidence{}'.format(r['bias'].capitalize(), r['confidence'],
                '' if shown or r['bias'] == 'unclear' else ' · below the 60% threshold, so not used to colour this event')),
         html.P(r['reason']),
+        self_check_note(r),
         html.P('A labelling aid from the headline text only; it has not been tested against price moves and does not tilt the scenario fans.', className='context-note')])
 
 

@@ -274,3 +274,15 @@ def test_model_readings_drive_the_filter_marker_and_card_and_are_labelled_untest
     assert any('Bullish reading (model, untested)' == t.name for t in fig.data)
     card = str(event_card(events[0], True).to_plotly_json())
     assert 'Bullish case · model' in card and 'untested label' in card and 'does not tilt the scenario fans' in card
+
+
+def test_ai_research_shows_why_confidence_was_capped():
+    event = build_snapshot([item()], 'BTCUSDT', now=datetime(2026, 9, 2, tzinfo=timezone.utc))['events'][0]
+    base = {'method': 'ai-research-groq-x', 'reasoning': 'Revenue rose 23%.', 'conditional_bias': 'bullish',
+            'confidence': 0.5, 'contrary_view': 'c', 'corroboration_needed': [], 'limitations': 'l'}
+    flagged = dict(base, self_check={'passed': False, 'issues': ['number(s) not in the supplied text: 23']})
+    rendered = str(event_card(event, True, flagged).to_plotly_json())
+    assert 'Self-check: number(s) not in the supplied text: 23' in rendered
+    clean = dict(base, self_check={'passed': True, 'issues': []})
+    assert 'Self-check' not in str(event_card(event, True, clean).to_plotly_json())
+    assert 'Self-check' not in str(event_card(event, True, base).to_plotly_json())   # older notes without the field
