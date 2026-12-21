@@ -2,7 +2,21 @@
 
 Read this first. After every task, **overwrite the "Last task" block** (keep it under ~25 lines), then move the old block into the log below. Distinguish implemented, tested, merged and deployed. Plan and notebook: [CONTINUATION_PLAN.md](CONTINUATION_PLAN.md), [algotrader_notebook.html](algotrader_notebook.html).
 
-## Last task — 2026-12-15 — Team lead debrief (night of 2026-12-14)
+## Last task — 2026-12-21 — Team lead debrief (night of 2026-12-20)
+**Current task:** nightly debrief (facts from git + GitHub only; no Notion). No debrief PRs were opened on the nights of 2026-12-15 to 2026-12-19.
+**Auto-merged by the Reviewer pass (00:29 Berlin, LOW, CI "Run pytest (non-GUI)" green):** [#85](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/85) Professor lesson 3 (Hawkes) review sheet: "when does Hawkes win?" AIC preview + check question 5. Docs only; no production code merged tonight.
+**Prepared, not merged (CI green on each):**
+- [#84](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/84) AI research guard rails borrowed from Dexter (audit log, hourly call budget, 1 h cache, deterministic self-check, eval set) for `core/ai_research.py`; from an owner thread. HIGH by `pr_risk.py` (mentions `GROQ_API_KEY`). Reviewer APPROVE with 3 nits; author will add a `_note_cache` size cap and a lock around `_take_call_slot` in the next push or a follow-up. **Owner merges.**
+- [#79](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/79) T2 slice 1 Kyle's lambda harness (MEDIUM): head 5efabf2 unchanged, APPROVE stands. **Owner merges** + decides pi-bias prereg amendment.
+- [#70](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/70) T11 S2a stream hub (MEDIUM): head bebeae6 unchanged, APPROVE stands. **Owner merges.**
+**No lead brief PR and no work-session PR tonight** (code rows still wait on the owner).
+**Problems / stuck:** three approved PRs now wait on the owner (#70 since 2026-12-10, #79 since 2026-12-13, #84 since 2026-12-20); T2 slice 2 and T11 S2b stay stalled. Branch protection on main still off (T10). T1 event re-count (~2026-12-20) is due but NEEDS MAC. `tests/test_experiments_9_2.py` local failures and the I9 finding still not board rows.
+**Next steps:** owner merges #70, #79 (+ pi amendment), #84; then T2 slice 2 and T11 S2b; T1 re-count on the Mac.
+**Related open issues:** BOARD T1, T2, T10, T11, T12.
+
+## Log of earlier tasks (newest entries are at the bottom)
+
+## Previous — 2026-12-15 — Team lead debrief (night of 2026-12-14)
 **Current task:** nightly debrief (facts from git + GitHub only; no Notion).
 **Auto-merged by the Reviewer pass (00:29 Berlin, LOW, CI "Run pytest (non-GUI)" green on each):** [#81](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/81) LESSONS line: leave shared BOARD rows to the nightly lead; [#82](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/82) debrief 2026-12-14; [#75](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/75) T11 plan status + improvements list (`docs/proposals/unified_market_data.md` §6). Docs only; no production code merged tonight.
 **Prepared, not merged (CI green on each):**
@@ -12,8 +26,6 @@ Read this first. After every task, **overwrite the "Last task" block** (keep it 
 **Problems / stuck:** two MEDIUM PRs have waited on the owner since 2026-12-10/13, which stalls T2 slice 2 and T11 S2b. Branch protection on main still off (T10). Copilot review out of quota. `tests/test_experiments_9_2.py` local failures and the I9 finding are still not board rows.
 **Next steps:** owner decides #79 (+ pi amendment) and #70; then T2 slice 2 (real run on data-api.binance.vision) and T11 S2b (chart page incl. §6 improvements 1–2).
 **Related open issues:** BOARD T2, T10, T11.
-
-## Log of earlier tasks (newest entries are at the bottom)
 
 ## Previous — 2026-12-14 — Team lead debrief (night of 2026-12-13)
 **Current task:** nightly debrief (facts from git + GitHub only; no Notion).
