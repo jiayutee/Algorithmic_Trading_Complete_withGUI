@@ -125,17 +125,24 @@ def test_recovers_pi_zero_transitory():
 
 @pytest.mark.parametrize("pi", [0.0, 0.5, 1.0])
 def test_bounce_control_biases_pi_down(pi):
-    """Finding: with dD in the 24 h regression (approved protocol), pi reads ~0.5*(1-pi) too low when earlier flow
-    reverses inside the window; without it pi is recovered. Owner decides on an amendment before the real run."""
+    """Finding behind amendment A1: with dD in the 24 h regression (original setting), pi reads ~0.5*(1-pi) too low
+    when earlier flow reverses inside the window; without it (the default since A1) pi is recovered."""
     panel, _ = panel_for([6.0] * 8, pi=pi, hours=6000, seed=3)
     hold = panel[panel["set"] == "holdout"]
-    with_dd = kl.estimate(hold)["pi"]
-    without = kl.estimate(hold, bounce_in_24h=False)["pi"]
+    with_dd = kl.estimate(hold, bounce_in_24h=True)["pi"]
+    without = kl.estimate(hold)["pi"]                     # default = amendment A1 (no dD in the 24 h fit)
     assert without == pytest.approx(pi, abs=0.1)
     if pi < 1.0:
         assert with_dd < pi - 0.2
     else:
         assert with_dd == pytest.approx(1.0, abs=0.1)
+
+
+def test_default_follows_amendment_a1_and_reports_original_setting():
+    panel, _ = panel_for([6.0] * 8, pi=0.5, hours=4000, seed=3)
+    res = kl.run(panel, n_boot=100, min_coins=8, min_bars=1500)
+    assert res.holdout["pi"] == pytest.approx(0.5, abs=0.15)
+    assert res.secondary["pi_with_bounce_in_24h"] < res.holdout["pi"] - 0.1
 
 
 def test_one_bar_reversal_note():

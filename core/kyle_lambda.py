@@ -25,8 +25,9 @@ Implementation choices the pre-registration leaves open (stated here, fixed befo
   regression also contains dD_t, and that biases pi DOWN whenever earlier flow reverses inside the 24 h window.
   dD_t = D_t - D_{t-1} carries -D_{t-1}; the 25-bar sum contains the reversal of bar t-1's impact, so the dD coefficient
   picks that reversal up, and because dD_t also moves with x_t, part of it is credited to x_t. Planted pi = 0 / 0.5 / 1
-  reads about -0.5 / 0.25 / 1.0 with dD in the 24 h fit, and about 0.0 / 0.5 / 1.0 without it. ``bounce_in_24h``
-  keeps the approved setting (True) as the default; switching it is an owner-approved dated amendment, not a code edit.
+  reads about -0.5 / 0.25 / 1.0 with dD in the 24 h fit, and about 0.0 / 0.5 / 1.0 without it. Amendment A1
+  (owner, 2026-12-21) therefore drops dD from the 24 h regression: ``bounce_in_24h=False`` is the confirmatory
+  default; True (the original setting) is reported only as a descriptive comparison.
 * Known limit found on synthetic data: a reversal that comes ONE bar later is partly absorbed by the pooled dD term
   (dD_t contains -D_{t-1}), so same-bar lambda reads low in that case. Reversals two or more bars later are separated.
 * A block (day or 2-day) is counted from the first holdout UTC midnight; all coins share the same blocks.
@@ -181,7 +182,7 @@ def _solve(s: Stats, C: int):
     return beta, se
 
 
-def _solve_both(s: Stats, C: int, bounce_in_24h: bool = True):
+def _solve_both(s: Stats, C: int, bounce_in_24h: bool = False):
     """Same-bar fit always has the dD control. With ``bounce_in_24h=False`` the 25-bar fit drops it (columns 0..2C-1
     of the same sufficient statistics), so no extra pass over the data is needed."""
     beta, se = _solve(s, C)
@@ -235,11 +236,11 @@ def _summarise(beta: np.ndarray, se: np.ndarray, C: int, with_bounce: bool = Tru
     return out
 
 
-def estimate(panel: pd.DataFrame, coins: Optional[list] = None, bounce_in_24h: bool = True) -> dict:
+def estimate(panel: pd.DataFrame, coins: Optional[list] = None, bounce_in_24h: bool = False) -> dict:
     """Point estimates on the given rows (call with the holdout rows, or the fit rows for comparison).
 
-    ``bounce_in_24h=True`` is the protocol as approved ("same controls" in the 24 h regression). False exists only to
-    measure the bias described in the module docstring; it is not the confirmatory setting unless amended.
+    ``bounce_in_24h=False`` is the confirmatory setting (amendment A1, 2026-12-21: no dD in the 24 h regression).
+    True is the original setting, kept only to report the bias described in the module docstring.
     """
     coins = list(coins or sorted(panel["coin"].unique()))
     X = _design(panel, coins)
@@ -259,7 +260,7 @@ def _block_ids(times: pd.Series, block_days: int) -> np.ndarray:
 
 
 def block_bootstrap(panel: pd.DataFrame, coins: list, block_days: int, n_boot: int = N_BOOT, seed: int = SEED,
-                    bounce_in_24h: bool = True) -> dict:
+                    bounce_in_24h: bool = False) -> dict:
     """Resample whole blocks of UTC days (all coins together). Returns arrays of lambda, lambda24, pi per draw."""
     C = len(coins)
     X = _design(panel, coins)
@@ -353,7 +354,7 @@ def secondary(panel: pd.DataFrame, coins: list, est: dict) -> dict:
 
 
 def run(panel: pd.DataFrame, *, n_boot: int = N_BOOT, seed: int = SEED, min_coins: int = MIN_COINS,
-        min_bars: int = MIN_HOLDOUT_BARS, counts: Optional[dict] = None, bounce_in_24h: bool = True) -> Result:
+        min_bars: int = MIN_HOLDOUT_BARS, counts: Optional[dict] = None, bounce_in_24h: bool = False) -> Result:
     """The whole confirmatory analysis on a built panel. Every verdict number comes from the holdout rows."""
     hold = panel[panel["set"] == "holdout"].reset_index(drop=True)
     fit = panel[panel["set"] == "fit"].reset_index(drop=True)
@@ -371,5 +372,6 @@ def run(panel: pd.DataFrame, *, n_boot: int = N_BOOT, seed: int = SEED, min_coin
     b2 = block_bootstrap(hold, hold_coins, 2, n_boot, seed, bounce_in_24h)
     lam_ci, lam24_ci, pi_ci = _ci(b1["lambda"]), _ci(b2["lambda24"]), _ci(b2["pi"])
     verdict = decide(lam_ci, pi_ci, True)
-    return Result(verdict, True, rows, est, fit_est, lam_ci, lam24_ci, pi_ci,
-                  secondary=secondary(hold, hold_coins, est), counts=counts or {})
+    sec = secondary(hold, hold_coins, est)
+    sec["pi_with_bounce_in_24h"] = float(estimate(hold, hold_coins, True)["pi"])   # original setting, descriptive
+    return Result(verdict, True, rows, est, fit_est, lam_ci, lam24_ci, pi_ci, secondary=sec, counts=counts or {})
