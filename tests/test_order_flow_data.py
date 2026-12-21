@@ -14,7 +14,8 @@ def _klines(n=120, seed=0):
     vol = rng.uniform(1000, 2000, n)
     return pd.DataFrame({"Open": 100.0, "High": 101.0, "Low": 99.0, "Close": 100.0, "Volume": vol,
                          "Trades": rng.integers(5000, 9000, n).astype(float),
-                         "TakerBuyBase": vol * rng.uniform(0.35, 0.65, n)},
+                         "TakerBuyBase": vol * rng.uniform(0.35, 0.65, n),
+                         "QuoteVolume": vol * 100.0, "TakerBuyQuote": vol * 50.0},
                         index=pd.date_range("2024-01-01", periods=n, freq="D"))
 
 
@@ -112,6 +113,31 @@ def test_fetch_klines_uses_the_disk_cache(tmp_path, monkeypatch):
         df = fetch_klines("CACHED", days=10)
     g.assert_not_called()
     assert len(df) == 10
+
+
+def test_cache_file_without_quote_columns_is_refetched(tmp_path, monkeypatch):
+    monkeypatch.setattr(ofd, "CACHE_DIR", str(tmp_path))
+    _klines(10).drop(columns=["QuoteVolume", "TakerBuyQuote"]).to_csv(tmp_path / "klines_OLD_1d_10.csv")
+    row = [1_600_000_000_000, "1", "2", "0.5", "1.5", "10", 0, "15", 100, "4", "6", "0"]
+    with patch.object(ofd.requests, "get", return_value=_resp([row])) as g:
+        df = fetch_klines("OLD", days=10)
+    g.assert_called_once()
+    assert df["QuoteVolume"].iloc[0] == 15.0 and df["TakerBuyQuote"].iloc[0] == 6.0
+
+
+def test_fetch_klines_range_uses_the_fixed_window_and_mirror_host():
+    start, hour = 1_704_067_200_000, 3_600_000                     # 2024-01-01 00:00 UTC
+    rows = [[start + i * hour, "1", "2", "0.5", "1.5", "10", 0, "15", 100, "4", "6", "0"] for i in range(3)]
+    with patch.object(ofd.requests, "get", return_value=_resp(rows)) as g:
+        df = ofd.fetch_klines_range("XYZUSDT", "2024-01-01 00:00", "2024-01-01 02:00")
+    assert g.call_args.args[0].startswith("https://data-api.binance.vision/")
+    assert g.call_args.kwargs["params"]["startTime"] == start and g.call_args.kwargs["params"]["endTime"] == start + 2 * hour
+    assert list(df.index) == list(pd.date_range("2024-01-01", periods=3, freq="h"))
+
+
+def test_fetch_klines_range_refuses_an_unfinished_window():
+    with pytest.raises(ValueError):
+        ofd.fetch_klines_range("XYZUSDT", "2024-01-01", pd.Timestamp.now(tz="UTC").tz_localize(None))
 
 
 def test_fetch_funding_parses_and_tolerates_http_errors(tmp_path, monkeypatch):
