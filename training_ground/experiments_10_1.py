@@ -16,6 +16,7 @@ import json
 import os
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 import numpy as np
@@ -34,8 +35,9 @@ def load_bars(coins=kl.COINS, start=kl.WARMUP_START, end=kl.WINDOW_END) -> tuple
     """Download every coin's hourly klines. Returns (bars for the harness, coverage report with a data hash per coin)."""
     bars, report = {}, {}
     expected = pd.date_range(start, end, freq="h")
-    for coin in coins:
-        raw = fetch_klines_range(coin, start, end, "1h")
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        frames = list(pool.map(lambda c: fetch_klines_range(c, start, end, "1h"), coins))
+    for coin, raw in zip(coins, frames):
         if raw.empty:
             report[coin] = {"bars": 0, "expected": len(expected)}
             continue
