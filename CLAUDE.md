@@ -120,6 +120,9 @@ scripts/
   headline/summary text plus the existing sentiment-pipeline label, and any failure/missing key returns `None` --
   the deterministic rule-based interpretation in `core/news_interpretation.py` is unaffected either way. Output is a
   hypothesis to verify, never a forecast or trading signal.
+  Guard rails (ideas from virattt/dexter, no code copied): every call logged to `logs/ai_research/*.jsonl`, hourly call budget
+  `AI_RESEARCH_MAX_CALLS_PER_HOUR` (60), self-check caps confidence when the answer states numbers not in the input,
+  eval set: `python -m core.ai_research eval` (`training_ground/ai_research_eval.json`).
 - IBKR (Phase 4.1): opt-in. Set `IBKR_ENABLED=1` (+ optional `IBKR_HOST`/`IBKR_PORT` (default 7497 = TWS paper; Gateway paper 4002)/`IBKR_CLIENT_ID`) and run TWS/Gateway with API enabled; needs `pip install ib_insync`. Tests use a mocked `ib_insync`; a live connection is only for manual verification. Orders always go through the live-order guard.
 - Daily data collectors (launchd, plain Python, no Claude tokens): `com.algotrader.collect-news` (07:20) and
   `com.algotrader.collect-kalshi` (07:05, 12:05, 17:05, local time) run `scripts/run_collectors.sh news|kalshi`, log to
