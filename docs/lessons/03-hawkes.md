@@ -84,7 +84,8 @@ Live notes with the same content: [Hawkes process lesson notes](https://claude.a
 | Q8 | 21 Dec (owner) | Why is generation i of follow-ups nⁱ? | Every event, follow-ups included, adds the same boost, so each triggers n children: 100 → 50 → 25 (n = 0.5); total 100/(1 − n) = 200. |
 | Q9 | 21 Dec (owner) | How do you derive μ/(1 − n) from total follow-ups? | Window T: μT outside events × cluster 1/(1 − n) = μT/(1 − n); ÷ T → μ/(1 − n). Shortcut: rate = μ + n·rate. |
 | Q10 | 21 Dec (owner) | Where does the log-likelihood formula come from? | Tiny slices dt: event slice ≈ λ·dt, empty slice ≈ e^(−λ·dt). Multiply all, take log: Σ log λ(tᵢ) − ∫λ dt (+ N·log dt, same for every model, dropped). |
-| Q11 | 21 Dec | n = 0.30 ± 0.20: clustering clearly real? | Open (answer: no, −0.10 to 0.70 includes 0). |
+| Q11 | 21 Dec (owner) | What is the formula for Poisson? | Flat rate λ = μ (Hawkes with α = 0). Expected events μT; log L = N·log μ − μT (3·log 0.3 − 3 = −6.61); best μ = N/T. P(k in T) = (μT)^k e^(−μT)/k!. |
+| Q12 | 21 Dec | n = 0.30 ± 0.20: clustering clearly real? | Open (answer: no, −0.10 to 0.70 includes 0). |
 
 Open from the check questions below: 1, 3 (Kalshi), 4 and 5 (after the AIC step).
 
