@@ -9,3 +9,7 @@ One line per finished task: `date · ID · task · PR`. Older history: the Notio
 2026-12-13 · T2 prereg · Phase 10.1 Kyle's lambda pre-registration merged by owner (estimator still to do, T2 stays open) · #65
 2026-12-14 · team · board plan 2026-12-13, Hawkes lesson review sheet, design review #3 in repo, debrief 2026-12-13 (Reviewer auto-merge) · #78, #80, #76, #77
 2026-12-15 · team · LESSONS line (shared BOARD rows), debrief 2026-12-14, T11 plan status + improvements list (Reviewer auto-merge) · #81, #82, #75
+2026-12-21 · team · debrief 2026-12-15, Professor lesson 3 Hawkes review sheet (Reviewer auto-merge) · #83, #85
+2026-12-21 · T2 slice 1 · Kyle's lambda synthetic harness + amendment A1 (owner merge; T2 stays open) · #79
+2026-12-21 · owner thread · AI research guard rails and follow-up (owner merge) · #84, #87
+2026-12-22 · team · board plan 2026-12-21, Hawkes lesson 3 question log (Reviewer auto-merge) · #89, #88
