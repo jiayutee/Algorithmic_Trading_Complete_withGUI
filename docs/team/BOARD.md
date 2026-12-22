@@ -11,8 +11,8 @@ Moving a row to Done = delete it and add one line to `docs/team/DONE.md` (date, 
 ## Tasks
 | ID | Task | Status | Owner | Risk | Next step | Notion |
 |---|---|---|---|---|---|---|
-| T1 | Phase 10.0 news diffusion: slice 2, one real-data run | blocked: data + owner | Researcher | HIGH | PR #61 merged 2026-12-09; re-count events ~2026-12-20; run needs ≥200 holdout events and true pub times; NEEDS MAC | [row](https://app.notion.com/p/3c7d2ab050d9813abeabeb17773fbc87) |
-| T2 | Phase 10.1 Kyle's lambda estimator + teaching doc | doing | Researcher | HIGH | Slice 1 + amendment A1 owner-merged 2026-12-21 (#79). Now slice 2: the ONE real-data run per `docs/PHASE_10_1_PREREGISTRATION.md` (first switch `core/order_flow_data.py` to data-api.binance.vision + quote-volume columns); owner merges | [row](https://app.notion.com/p/3c7d2ab050d981b58d2ec1bdd6397ce0) |
+| T1 | Phase 10.0 news diffusion: slice 2, one real-data run | blocked: data + owner | Researcher | HIGH | PR #61 merged 2026-12-09; event re-count was due ~2026-12-20, not yet done; run needs ≥200 holdout events and true pub times; NEEDS MAC | [row](https://app.notion.com/p/3c7d2ab050d9813abeabeb17773fbc87) |
+| T2 | Phase 10.1 Kyle's lambda estimator + teaching doc | review | Researcher | HIGH | Slice 2 real-data run in [PR #90](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/90): MOSTLY PERMANENT, CI green, Reviewer APPROVE; owner merges, then slice 3 `docs/kyle_lambda_explained.md` | [row](https://app.notion.com/p/3c7d2ab050d981b58d2ec1bdd6397ce0) |
 | T3 | Phase 10.2 Hawkes process fit + teaching doc | hold | Researcher | HIGH | Wait until the Hawkes lesson is finished (Professor) | [row](https://app.notion.com/p/3c7d2ab050d9816c95b2e39d904df259) |
 | T4 | Phase 9.2 Kalshi model vs implied probability: real-data run | blocked: Mac data | Researcher | HIGH | Slice 1 harness merged (PR #54, 2026-11-17); one run on the Kalshi DB; NEEDS MAC | [row](https://app.notion.com/p/3c7d2ab050d98173926ef8a0b3601888) |
 | T5 | Desktop chart/status-bar freeze after data load | blocked: owner | Engineer | LOW | Owner runs desktop app with DEBUG logging until it recurs; logging already in place | [row](https://app.notion.com/p/3b7d2ab050d981d49f91f58515a4fd53) |
@@ -35,6 +35,8 @@ Moving a row to Done = delete it and add one line to `docs/team/DONE.md` (date, 
 | I7 | OpenBB equity/news broken upstream; Yahoo fallback absorbs it | Med | Engineer | MED | Owner: accept Yahoo-only, paid provider, or wait | [row](https://app.notion.com/p/390d2ab050d981f4a65ed4fdf9365d61) |
 | I8 | OpenBB news returns 0 for BTCUSDT | Low | Engineer | MED | Map crypto tickers or skip OpenBB for crypto | [row](https://app.notion.com/p/399d2ab050d981bbbcd7e92edb7eabef) |
 | I10 | Chart temp-file render + DataLoadWorker have no automated tests | Low | Engineer | LOW | Offscreen Qt test (skips in CI) | [row](https://app.notion.com/p/3b2d2ab050d98120a18fd4f6d7c13b76) |
+| I11 | Two tests in `tests/test_experiments_9_2.py` fail in the cloud container, also on main; CI is green | Low | Engineer | LOW | PR #90 suspects the newer scikit-learn there; confirm, then pin or adapt | - |
+| I12 | News published inside a bar is attached to that same bar (found during I9); leaks if used at bar open | Med | Researcher | HIGH | Confirm in code whether features see it before bar close; then decide on a fix | - |
 
 14 obsolete Mac-era issues were closed in Notion on 2026-12-08 at the owner's request (Solution field says why).
 

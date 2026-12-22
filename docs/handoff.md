@@ -2,17 +2,31 @@
 
 Read this first. After every task, **overwrite the "Last task" block** (keep it under ~25 lines), then move the old block into the log below. Distinguish implemented, tested, merged and deployed. Plan and notebook: [CONTINUATION_PLAN.md](CONTINUATION_PLAN.md), [algotrader_notebook.html](algotrader_notebook.html).
 
-## Last task — 2026-12-21 — AI research follow-up (owner thread)
+## Last task — 2026-12-22 — Team lead debrief (night of 2026-12-21)
+**Current task:** nightly debrief (facts from git + GitHub only; no Notion).
+**Auto-merged by the Reviewer pass (00:31 Berlin, LOW, CI "Run pytest (non-GUI)" green on each):** [#89](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/89) board plan 2026-12-21 (T2 slice 2); [#88](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/88) Hawkes lesson 3 question log. Docs only; no production code merged tonight.
+**Owner-merged earlier on 2026-12-21 (CI green on each):** [#79](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/79) T2 slice 1 + amendment A1, [#84](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/84) and [#87](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/87) AI research guard rails and follow-up. Merged, not deployed: the Mac checkout still needs a `git pull`.
+**Prepared, not merged (CI green on each):**
+- [#90](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/90) T2 slice 2 (HIGH, research): the one pre-registered real-data run of Kyle's lambda. Verdict MOSTLY PERMANENT: holdout lambda 1.04 bp per 1% of normal hourly turnover [0.97, 1.13], permanence ratio pi 1.06 [0.88, 1.23]. Reviewer reproduced every number; Reviewer and Risk Officer sections APPROVE. **Owner merges.** Not an edge or a signal; one venue, one two-year regime; lambda fell from 1.94 (fit) to 1.04 (holdout), cause not studied; sentiment control not run (needs the Mac news store).
+- [#70](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/70) T11 S2a stream hub (MEDIUM): unchanged since 2026-12-12, still merges cleanly with main, APPROVE stands. **Owner merges.**
+- [#91](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/91) [LOW] LESSONS line: docs PRs should not name key or live-trading variables (written by the Reviewer, so not self-merged). Awaits the next Reviewer pass.
+**Closed unmerged:** [#86](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/86) debrief 2026-12-21, superseded (went stale and conflicted); its #85 DONE line and T1 note are carried over here.
+**Note for after #90 merges:** `fetch_klines` is shared with the research loop and older experiments, so they will also read Binance klines from the public mirror host.
+**Problems / stuck:** #70 has waited on the owner since 2026-12-10, which stalls T11 S2b. T1 event re-count was due ~2026-12-20 and NEEDS MAC. Branch protection on main still off on the board (T10). Copilot review out of quota. Two long-reported gaps are now board rows: I11 (two `tests/test_experiments_9_2.py` failures in the cloud) and I12 (news inside a bar attached to that bar).
+**Next steps:** owner decides #90 and #70; then T2 slice 3 (`docs/kyle_lambda_explained.md`) and T11 S2b (chart page); T1 re-count and the AI research eval on the Mac.
+**Related open issues:** BOARD T1, T2, T10, T11, I11, I12.
+
+## Log of earlier tasks (newest entries are at the bottom)
+
+## Previous — 2026-12-21 — AI research follow-up (owner thread)
 **Current task:** Reviewer nits on PR #84 plus an owner-approved UI line. PR #84 (Dexter-inspired guard rails) was owner-merged 2026-12-21 (fb6146d).
-**Implemented + unit-tested (not merged, not deployed):**
+**Implemented + unit-tested (owner-merged 2026-12-21 as PR #87; not deployed to the Mac checkout):**
 - `core/ai_research.py`: both caches (research notes, chart readings) drop expired entries on write and keep at most `CACHE_MAX_ENTRIES` (500); the hourly call budget check-and-reserve now runs under a `threading.Lock` (Dash callbacks run on threads).
 - `dash_app/news_context.py`: when the self-check flags an answer, the AI research note and the model-reading block show "Self-check: number(s) not in the supplied text: ... Confidence capped at 50%".
 **Tested:** `tests/test_ai_research.py` + `tests/test_news_context.py` 49 passed in the cloud container (new: cache cap, 20-thread budget test, UI line shown/hidden). Full suite on CI.
 **Problems / stuck:** none. Eval (`python -m core.ai_research eval`) still not run against the live model.
 **Next steps:** owner merges; `git pull` in the Mac checkout to use it; run the eval once on the Mac.
 **Related open issues:** none on BOARD.
-
-## Log of earlier tasks (newest entries are at the bottom)
 
 ## Previous — 2026-12-20 — Borrow Dexter ideas into AI research (owner thread)
 **Current task:** owner asked whether "Dexter" ([virattt/dexter](https://github.com/virattt/dexter), MIT, TypeScript LLM research agent) was integrated (it was not), approved borrowing ideas only. No Dexter code copied, so no THIRD_PARTY_LICENSES row.
