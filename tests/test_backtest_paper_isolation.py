@@ -8,7 +8,6 @@ charged on the next real paper order and written to the account file.
 
 Runs offscreen; skipped where PyQt5 is not installed (the CI runner).
 """
-import os
 import sqlite3
 
 import numpy as np
@@ -16,14 +15,6 @@ import pandas as pd
 import pytest
 
 pytest.importorskip("PyQt5.QtWebEngineWidgets")
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-
-
-@pytest.fixture(scope="module")
-def qapp():
-    from PyQt5 import QtWebEngineWidgets  # noqa: F401  (must be imported before QApplication)
-    from PyQt5.QtWidgets import QApplication
-    return QApplication.instance() or QApplication([])
 
 
 def _file_state(path):
