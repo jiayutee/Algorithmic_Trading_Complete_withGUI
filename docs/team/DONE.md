@@ -13,3 +13,4 @@ One line per finished task: `date · ID · task · PR`. Older history: the Notio
 2026-12-21 · T2 slice 1 · Kyle's lambda synthetic harness + amendment A1 (owner merge; T2 stays open) · #79
 2026-12-21 · owner thread · AI research guard rails and follow-up (owner merge) · #84, #87
 2026-12-22 · team · board plan 2026-12-21, Hawkes lesson 3 question log (Reviewer auto-merge) · #89, #88
+2026-12-23 · team · debrief 2026-12-22, LESSONS line on variable names in docs PRs (Reviewer auto-merge) · #92, #91
