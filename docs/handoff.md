@@ -2,7 +2,23 @@
 
 Read this first. After every task, **overwrite the "Last task" block** (keep it under ~25 lines), then move the old block into the log below. Distinguish implemented, tested, merged and deployed. Plan and notebook: [CONTINUATION_PLAN.md](CONTINUATION_PLAN.md), [algotrader_notebook.html](algotrader_notebook.html).
 
-## Last task — 2026-12-23 — Team lead debrief (night of 2026-12-22)
+## Last task — 2026-12-24 — Team lead debrief (night of 2026-12-23)
+**Current task:** nightly debrief (facts from git + GitHub only; no Notion).
+**Auto-merged by the Reviewer pass (00:35 Berlin, LOW, CI "Run pytest (non-GUI)" green on each and on main after the merges):**
+- [#95](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/95) I10: 7 tests for the desktop chart render and `DataLoadWorker`, plus a shared Qt fixture in `tests/conftest.py`. Tests only, no production code. CI has no Qt and skips them; the Engineer and the Reviewer ran them in containers with Qt. Not run on the Mac. They do not explain the T5 freeze.
+- [#93](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/93) debrief 2026-12-23 (docs).
+**Prepared, not merged (CI green, mergeable, Reviewer APPROVE; the Reviewer ran the non-GUI suite on all open PRs merged together with main: pass). Owner merges all three:**
+- [#94](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/94) I11 (MEDIUM, opened tonight): the Phase 9.2 harness works on scikit-learn 1.10, which removed the `penalty` argument. Same pre-registered L2 model; one argument dropped.
+- [#90](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/90) T2 slice 2 (HIGH, research): Kyle's lambda real-data run, verdict MOSTLY PERMANENT (numbers and limits in the 2026-12-22 entry below). Head unchanged; Risk Officer section APPROVE. Not an edge or a signal.
+- [#70](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/70) T11 S2a stream hub (MEDIUM): head unchanged; not used by any UI, not run on live feeds.
+**No board-plan PR tonight.**
+**Problems / stuck:** the I10 board row stays (marked done below the table) until #94 merges, to avoid a conflict. #70 (since 2026-12-10) and #90 (since 2026-12-21) wait on the owner, which stalls T11 S2b and T2 slice 3. T1 event re-count was due ~2026-12-20 and NEEDS MAC. Branch protection on main still off on the board (T10). The Engineer reports that the newest PyQt5 wheels (5.15.12 with Qt 5.15.19) crash on start in the cloud container; 5.15.11 with Qt 5.15.18 works, and `requirements.txt` does not pin PyQt5.
+**Next steps:** owner decides #94, #90 and #70; then T2 slice 3 (`docs/kyle_lambda_explained.md`) and T11 S2b (chart page). On the Mac: `git pull` (#84 and #87 are merged, not deployed), T1 re-count, AI research eval.
+**Related open issues:** BOARD T1, T2, T5, T10, T11, I11.
+
+## Log of earlier tasks (newest entries are at the bottom)
+
+## Previous — 2026-12-23 — Team lead debrief (night of 2026-12-22)
 **Current task:** nightly debrief (facts from git + GitHub only; no Notion).
 **Auto-merged by the Reviewer pass (00:30 Berlin, LOW, CI "Run pytest (non-GUI)" green on each and on main after the merges):** [#92](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/92) debrief 2026-12-22; [#91](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/91) LESSONS line: docs PRs should not name key or live-trading variables. Docs only; no production code merged tonight.
 **No new PR was opened tonight:** no board-plan PR and no work-session PR.
@@ -12,8 +28,6 @@ Read this first. After every task, **overwrite the "Last task" block** (keep it 
 **Problems / stuck:** both code PRs wait on the owner (#70 since 2026-12-10, #90 since 2026-12-21), which stalls T2 slice 3 and T11 S2b. T1 event re-count was due ~2026-12-20 and NEEDS MAC. Branch protection on main still off on the board (T10). Copilot review out of quota.
 **Next steps:** owner decides #90 and #70; then T2 slice 3 (`docs/kyle_lambda_explained.md`) and T11 S2b (chart page). On the Mac: `git pull` (#84 and #87 are merged, not deployed), T1 re-count, AI research eval. Not blocked and free to pick up: I10 and I11 (both LOW).
 **Related open issues:** BOARD T1, T2, T10, T11, I10, I11.
-
-## Log of earlier tasks (newest entries are at the bottom)
 
 ## Previous — 2026-12-22 — Team lead debrief (night of 2026-12-21)
 **Current task:** nightly debrief (facts from git + GitHub only; no Notion).
