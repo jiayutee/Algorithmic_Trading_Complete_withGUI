@@ -14,3 +14,5 @@ One line per finished task: `date · ID · task · PR`. Older history: the Notio
 2026-12-21 · owner thread · AI research guard rails and follow-up (owner merge) · #84, #87
 2026-12-22 · team · board plan 2026-12-21, Hawkes lesson 3 question log (Reviewer auto-merge) · #89, #88
 2026-12-23 · team · debrief 2026-12-22, LESSONS line on variable names in docs PRs (Reviewer auto-merge) · #92, #91
+2026-12-24 · I10 · tests for the desktop chart render and `DataLoadWorker` (Reviewer auto-merge) · #95
+2026-12-24 · team · debrief 2026-12-23 (Reviewer auto-merge) · #93
