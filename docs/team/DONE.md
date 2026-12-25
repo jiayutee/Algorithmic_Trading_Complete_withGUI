@@ -6,6 +6,7 @@ One line per finished task: `date · ID · task · PR`. Older history: the Notio
 2026-12-09 · I9 · tests for tz-naive news merge + `interval_to_pandas_freq` (Reviewer auto-merge) · #69
 2026-12-10 · team · board plan 2026-12-09, debrief 2026-12-10, LESSONS line (Reviewer auto-merge) · #68, #72, #71
 2026-12-11 · team · debrief 2026-12-11 (Reviewer auto-merge) · #73
+2026-12-13 · team · debrief 2026-12-12 (Reviewer auto-merge) · #74
 2026-12-13 · T2 prereg · Phase 10.1 Kyle's lambda pre-registration merged by owner (estimator still to do, T2 stays open) · #65
 2026-12-14 · team · board plan 2026-12-13, Hawkes lesson review sheet, design review #3 in repo, debrief 2026-12-13 (Reviewer auto-merge) · #78, #80, #76, #77
 2026-12-15 · team · LESSONS line (shared BOARD rows), debrief 2026-12-14, T11 plan status + improvements list (Reviewer auto-merge) · #81, #82, #75
@@ -16,3 +17,4 @@ One line per finished task: `date · ID · task · PR`. Older history: the Notio
 2026-12-23 · team · debrief 2026-12-22, LESSONS line on variable names in docs PRs (Reviewer auto-merge) · #92, #91
 2026-12-24 · I10 · tests for the desktop chart render and `DataLoadWorker` (Reviewer auto-merge) · #95
 2026-12-24 · team · debrief 2026-12-23 (Reviewer auto-merge) · #93
+2026-12-25 · team · debrief 2026-12-24 (Reviewer auto-merge) · #96

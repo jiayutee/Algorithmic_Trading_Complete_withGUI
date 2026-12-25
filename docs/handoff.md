@@ -2,7 +2,34 @@
 
 Read this first. After every task, **overwrite the "Last task" block** (keep it under ~25 lines), then move the old block into the log below. Distinguish implemented, tested, merged and deployed. Plan and notebook: [CONTINUATION_PLAN.md](CONTINUATION_PLAN.md), [algotrader_notebook.html](algotrader_notebook.html).
 
-## Last task — 2026-12-24 — Team lead debrief (night of 2026-12-23)
+## Last task — 2026-12-25 — Team lead debrief (night of 2026-12-24)
+**Current task:** nightly debrief + weekly scorecard (facts from git + GitHub only; no Notion).
+**Auto-merged by the Reviewer pass (00:29 Berlin, LOW, CI "Run pytest (non-GUI)" green on it and on main after the merge):** [#96](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/96) debrief 2026-12-24. Docs only; no production code merged tonight.
+**No new work tonight:** no board row was `ready`, so the lead brief planned nothing and the work session opened no PR.
+**Prepared, not merged (heads unchanged, CI green, Reviewer APPROVE stands, they merge cleanly together; the Reviewer did not re-run tests tonight because nothing changed). Owner merges all three:**
+- [#94](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/94) I11 (MEDIUM): the Phase 9.2 harness works on scikit-learn 1.10; same pre-registered L2 model.
+- [#90](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/90) T2 slice 2 (HIGH, research): Kyle's lambda real-data run, verdict MOSTLY PERMANENT (numbers and limits in the 2026-12-22 entry below). Risk Officer section APPROVE. Not an edge or a signal.
+- [#70](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/70) T11 S2a stream hub (MEDIUM): not used by any UI, not run on live feeds.
+**Scorecard (PRs #73-#96, opened 2026-12-11 → 12-24; two weeks, because no debrief ran on Friday 12-18):**
+
+| Role | Opened | Auto-merged | Owner-merged | Closed unmerged | Open |
+|---|---|---|---|---|---|
+| Lead | 11 | 10 | 0 | 1 (#86, superseded) | 0 |
+| Engineer | 2 | 1 (#95) | 0 | 0 | 1 (#94) |
+| Researcher | 2 | 0 | 1 (#79) | 0 | 1 (#90) |
+| Reviewer | 2 | 2 (#81, #91) | 0 | 0 | 0 |
+| Professor | 2 | 2 (#80, #85) | 0 | 0 | 0 |
+| Owner-led threads | 5 | 3 (#75, #76, #88) | 2 (#84, #87) | 0 | 0 |
+| **Total** | **24** | **18** | **3** | **1** | **2** |
+
+Rejected on merit 0, reverted 0. From the earlier period: #65 (Researcher) owner-merged 2026-12-13, #70 (Engineer) still open. 17 of the 18 auto-merges were docs; #95 was tests.
+**Problems / stuck:** the team is idle until the owner acts. #70 (since 2026-12-10), #90 (since 2026-12-21) and #94 (since 2026-12-23) wait for a merge; T1 re-count (due ~2026-12-20) NEEDS MAC; branch protection on main still off on the board (T10). The I10 row stays until #94 merges.
+**Next steps:** owner decides #94, #90, #70 (unblocks T2 slice 3 and T11 S2b) and picks the first UI slice (T7). Mac: `git pull`, T1 re-count, AI research eval.
+**Related open issues:** BOARD T1, T2, T7, T10, T11, I10, I11.
+
+## Log of earlier tasks (newest entries are at the bottom)
+
+## Previous — 2026-12-24 — Team lead debrief (night of 2026-12-23)
 **Current task:** nightly debrief (facts from git + GitHub only; no Notion).
 **Auto-merged by the Reviewer pass (00:35 Berlin, LOW, CI "Run pytest (non-GUI)" green on each and on main after the merges):**
 - [#95](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/95) I10: 7 tests for the desktop chart render and `DataLoadWorker`, plus a shared Qt fixture in `tests/conftest.py`. Tests only, no production code. CI has no Qt and skips them; the Engineer and the Reviewer ran them in containers with Qt. Not run on the Mac. They do not explain the T5 freeze.
@@ -15,8 +42,6 @@ Read this first. After every task, **overwrite the "Last task" block** (keep it 
 **Problems / stuck:** the I10 board row stays (marked done below the table) until #94 merges, to avoid a conflict. #70 (since 2026-12-10) and #90 (since 2026-12-21) wait on the owner, which stalls T11 S2b and T2 slice 3. T1 event re-count was due ~2026-12-20 and NEEDS MAC. Branch protection on main still off on the board (T10). The Engineer reports that the newest PyQt5 wheels (5.15.12 with Qt 5.15.19) crash on start in the cloud container; 5.15.11 with Qt 5.15.18 works, and `requirements.txt` does not pin PyQt5.
 **Next steps:** owner decides #94, #90 and #70; then T2 slice 3 (`docs/kyle_lambda_explained.md`) and T11 S2b (chart page). On the Mac: `git pull` (#84 and #87 are merged, not deployed), T1 re-count, AI research eval.
 **Related open issues:** BOARD T1, T2, T5, T10, T11, I11.
-
-## Log of earlier tasks (newest entries are at the bottom)
 
 ## Previous — 2026-12-23 — Team lead debrief (night of 2026-12-22)
 **Current task:** nightly debrief (facts from git + GitHub only; no Notion).
