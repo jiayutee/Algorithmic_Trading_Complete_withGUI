@@ -23,7 +23,8 @@ import requests
 
 from core.logger import logger
 
-SPOT_KLINES = "https://api.binance.com/api/v3/klines"
+# Binance's public market-data mirror: same endpoint and fields as api.binance.com, no key, and not geo-blocked in the cloud.
+SPOT_KLINES = "https://data-api.binance.vision/api/v3/klines"
 FUNDING = "https://fapi.binance.com/fapi/v1/fundingRate"
 CACHE_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                          "training_ground", "datasets", "cache")
@@ -39,15 +40,19 @@ def _fresh(path: str, max_age_hours: float) -> bool:
     return os.path.exists(path) and (time.time() - os.path.getmtime(path)) < max_age_hours * 3600
 
 
-def fetch_klines(symbol: str, days: int = 1500, interval: str = "1d", max_age_hours: float = 12) -> pd.DataFrame:
-    """Spot OHLCV **plus taker-buy volume and trade count**, paginated, UTC-naive open-time index."""
-    path = _cache_path(f"klines_{symbol}_{interval}_{days}.csv")
-    if _fresh(path, max_age_hours):
-        return pd.read_csv(path, index_col=0, parse_dates=True)
-    rows, start = [], int(time.time() * 1000) - days * _DAY_MS
+_RAW_COLUMNS = ["open_time", "Open", "High", "Low", "Close", "Volume", "close_time",
+                "QuoteVolume", "Trades", "TakerBuyBase", "TakerBuyQuote", "ignore"]
+_KEEP_COLUMNS = ["Open", "High", "Low", "Close", "Volume", "Trades", "TakerBuyBase", "QuoteVolume", "TakerBuyQuote"]
+
+
+def _download_klines(symbol: str, interval: str, start_ms: int, end_ms: Optional[int] = None) -> pd.DataFrame:
+    """All klines opening in ``[start_ms, end_ms]`` (no end = up to now), paginated, UTC-naive open-time index."""
+    rows, start = [], start_ms
     while True:
-        r = requests.get(SPOT_KLINES, params={"symbol": symbol, "interval": interval, "limit": 1000,
-                                              "startTime": start}, timeout=20)
+        params = {"symbol": symbol, "interval": interval, "limit": 1000, "startTime": start}
+        if end_ms is not None:
+            params["endTime"] = end_ms
+        r = requests.get(SPOT_KLINES, params=params, timeout=20)
         r.raise_for_status()
         batch = r.json()
         if not batch:
@@ -59,15 +64,40 @@ def fetch_klines(symbol: str, days: int = 1500, interval: str = "1d", max_age_ho
         time.sleep(0.15)
     if not rows:
         return pd.DataFrame()
-    df = pd.DataFrame(rows, columns=["open_time", "Open", "High", "Low", "Close", "Volume", "close_time",
-                                     "quote_vol", "Trades", "TakerBuyBase", "TakerBuyQuote", "ignore"])
+    df = pd.DataFrame(rows, columns=_RAW_COLUMNS)
     df.index = pd.to_datetime(df["open_time"], unit="ms")
     df.index.name = "datetime"
-    df = df[["Open", "High", "Low", "Close", "Volume", "Trades", "TakerBuyBase"]].astype(float)
-    df = df[~df.index.duplicated(keep="last")].sort_index()
-    df = df.iloc[:-1] if len(df) and df.index[-1] + pd.Timedelta(days=1) > pd.Timestamp.now(tz="UTC").tz_localize(None) else df
+    df = df[_KEEP_COLUMNS].astype(float)
+    return df[~df.index.duplicated(keep="last")].sort_index()
+
+
+def fetch_klines(symbol: str, days: int = 1500, interval: str = "1d", max_age_hours: float = 12) -> pd.DataFrame:
+    """Spot OHLCV **plus trade count, taker-buy volume and the two quote-volume columns** for the last ``days`` days."""
+    path = _cache_path(f"klines_{symbol}_{interval}_{days}.csv")
+    if _fresh(path, max_age_hours):
+        cached = pd.read_csv(path, index_col=0, parse_dates=True)
+        if set(_KEEP_COLUMNS) <= set(cached.columns):       # files written before the quote columns existed are refetched
+            return cached
+    df = _download_klines(symbol, interval, int(time.time() * 1000) - days * _DAY_MS)
+    if df.empty:
+        return df
+    df = df.iloc[:-1] if df.index[-1] + pd.Timedelta(days=1) > pd.Timestamp.now(tz="UTC").tz_localize(None) else df
     df.to_csv(path)
     return df
+
+
+def fetch_klines_range(symbol: str, start, end, interval: str = "1h") -> pd.DataFrame:
+    """Klines opening in the fixed window ``[start, end]`` (UTC-naive timestamps, both ends included).
+
+    For studies with a pre-registered window: the result does not depend on the day it is run. ``end`` must lie at
+    least one bar in the past, so every returned bar is complete. No disk cache.
+    """
+    start, end = pd.Timestamp(start), pd.Timestamp(end)
+    if end + pd.Timedelta(interval) > pd.Timestamp.now(tz="UTC").tz_localize(None):
+        raise ValueError(f"window end {end} is not a completed {interval} bar yet")
+    epoch = pd.Timestamp("1970-01-01")
+    to_ms = lambda t: int((t - epoch) // pd.Timedelta(milliseconds=1))  # noqa: E731
+    return _download_klines(symbol, interval, to_ms(start), to_ms(end))
 
 
 def fetch_funding_rates(symbol: str, days: int = 1500, max_age_hours: float = 12) -> pd.Series:

@@ -261,7 +261,8 @@ def _block_ids(times: pd.Series, block_days: int) -> np.ndarray:
 
 def block_bootstrap(panel: pd.DataFrame, coins: list, block_days: int, n_boot: int = N_BOOT, seed: int = SEED,
                     bounce_in_24h: bool = False) -> dict:
-    """Resample whole blocks of UTC days (all coins together). Returns arrays of lambda, lambda24, pi per draw."""
+    """Resample whole blocks of UTC days (all coins together). Returns, per draw: lambda, lambda24, pi, theta and the
+    shrunk lambda of every coin."""
     C = len(coins)
     X = _design(panel, coins)
     Y = panel[["r", "cr"]].to_numpy(float)
@@ -283,13 +284,16 @@ def block_bootstrap(panel: pd.DataFrame, coins: list, block_days: int, n_boot: i
     lam = np.full(n_boot, np.nan)
     lam24 = np.full(n_boot, np.nan)
     pi = np.full(n_boot, np.nan)
+    theta = np.full(n_boot, np.nan)
+    shrunk = np.full((n_boot, C), np.nan)
     for d in range(n_boot):
         cnt = np.bincount(rng.integers(0, B, B), minlength=B).astype(float)
         s = Stats(np.tensordot(cnt, xtx_b, 1), np.tensordot(cnt, xty_b, 1), cnt @ yty_b, float(cnt @ n_b))
         beta, se = _solve_both(s, C, bounce_in_24h)
         o = _summarise(beta, se, C, with_bounce=True)
         lam[d], lam24[d], pi[d] = o["lambda"], o["lambda24"], o["pi"]
-    return {"lambda": lam, "lambda24": lam24, "pi": pi, "blocks": B}
+        theta[d], shrunk[d] = o["theta"], o["lambda_i_shrunk"]
+    return {"lambda": lam, "lambda24": lam24, "pi": pi, "theta": theta, "lambda_i_shrunk": shrunk, "blocks": B}
 
 
 def _ci(a: np.ndarray) -> list:
@@ -374,4 +378,6 @@ def run(panel: pd.DataFrame, *, n_boot: int = N_BOOT, seed: int = SEED, min_coin
     verdict = decide(lam_ci, pi_ci, True)
     sec = secondary(hold, hold_coins, est)
     sec["pi_with_bounce_in_24h"] = float(estimate(hold, hold_coins, True)["pi"])   # original setting, descriptive
+    sec["theta_ci"] = _ci(b1["theta"])
+    sec["lambda_i_shrunk_ci"] = {c: _ci(b1["lambda_i_shrunk"][:, j]) for j, c in enumerate(hold_coins)}
     return Result(verdict, True, rows, est, fit_est, lam_ci, lam24_ci, pi_ci, secondary=sec, counts=counts or {})
