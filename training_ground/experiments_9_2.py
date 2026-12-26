@@ -397,7 +397,8 @@ def run(df: pd.DataFrame, n_boot: int = N_BOOT) -> dict:
         if len(np.unique(y_train)) < 2:
             continue
 
-        clf = LogisticRegression(C=C_PENALTY, penalty="l2", class_weight=None,
+        # L2 is scikit-learn's default; `penalty` is not passed because scikit-learn 1.10 removed it.
+        clf = LogisticRegression(C=C_PENALTY, class_weight=None,
                                  max_iter=MAX_ITER, solver="lbfgs", random_state=SEED)
         clf.fit(X_train_fit, y_train)
 

@@ -35,7 +35,7 @@ Moving a row to Done = delete it and add one line to `docs/team/DONE.md` (date, 
 | I7 | OpenBB equity/news broken upstream; Yahoo fallback absorbs it | Med | Engineer | MED | Owner: accept Yahoo-only, paid provider, or wait | [row](https://app.notion.com/p/390d2ab050d981f4a65ed4fdf9365d61) |
 | I8 | OpenBB news returns 0 for BTCUSDT | Low | Engineer | MED | Map crypto tickers or skip OpenBB for crypto | [row](https://app.notion.com/p/399d2ab050d981bbbcd7e92edb7eabef) |
 | I10 | Chart temp-file render + DataLoadWorker have no automated tests | Low | Engineer | LOW | Offscreen Qt test (skips in CI) | [row](https://app.notion.com/p/3b2d2ab050d98120a18fd4f6d7c13b76) |
-| I11 | Two tests in `tests/test_experiments_9_2.py` fail in the cloud container, also on main; CI is green | Low | Engineer | LOW | PR #90 suspects the newer scikit-learn there; confirm, then pin or adapt | - |
+| I11 | Two tests in `tests/test_experiments_9_2.py` fail in the cloud container, also on main; CI is green | Low | Engineer | MED | In review: cause confirmed (scikit-learn 1.10 removed the `penalty` argument), same L2 model without it; [PR #94](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/94) | - |
 | I12 | News published inside a bar is attached to that same bar (found during I9); leaks if used at bar open | Med | Researcher | HIGH | Confirm in code whether features see it before bar close; then decide on a fix | - |
 
 **I10 is done** (#95, merged 2026-12-24); its row stays until #94 merges, because removing it now would conflict with that PR.
