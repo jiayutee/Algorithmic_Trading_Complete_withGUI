@@ -91,7 +91,16 @@ Live notes with the same content: [Hawkes process lesson notes](https://claude.a
 | Q15 | 21 Dec (owner) | SE formula: σ/√N? | σ/√N is for an average. For a fitted parameter: SE = 1/√(−d²log L/dθ²) at the top. Poisson: SE(μ) = √N/T = μ/√N (N = 3, T = 10 → 0.17). Several parameters: invert the Hessian; SE(n) follows from α, β. |
 | Q16 | 21 Dec | n = 0.30 ± 0.20: clustering clearly real? | Open (answer: no, −0.10 to 0.70 includes 0). |
 
-Open from the check questions below: 1, 3 (Kalshi), 4 and 5 (after the AIC step).
+| Q21 | 22 Dec (owner) | What does "is the clustering real?" mean? | Luck bunches events too (Poisson 1/h: ~8% of hours get 3+). Real = more bunching than luck; n ± 2·SE reaching 0 means luck could explain it. |
+| Q22 | 22 Dec (owner) | Why does 0 in the range make clustering "not real"? | It makes it *not proven*, not false: n = 0 (Poisson) fits about as well. 4× the events halves the SE (0.30 ± 0.20 → 0.10 to 0.50 excludes 0). |
+
+Owner answers 2026-12-22, all correct: check questions 1 (n = 0.3, 1.43/h), 3 (0.074) and the n = 0.30 ± 0.20 question (not clearly real).
+
+## Taught since the log (live, 2026-12-22 and 12-27)
+- Reading n: n ± 2·SE, does it include 0? ✓
+- AIC = 2k − 2·log L; Hawkes needs > 2 points of log L gain ✓ (check question 5 answer given 12-27: Poisson, 242 vs 243)
+- n near 1 is suspect: a time-varying background (weekday/weekend, trend) fakes clustering; refit with μ varying ✓ (check question 4 pending)
+- Next: goodness of fit (does the fitted model match the data?)
 
 ## Common mistake
 Reading a high n as "news moves prices a lot". n is about **timing** (events cause more events), not about the
