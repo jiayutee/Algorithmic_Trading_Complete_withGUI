@@ -44,7 +44,7 @@ No closed form, so a computer searches: start from a guess, nudge μ, α, β uph
 - If 9 of 10 fits say n ≈ 0.55 and one says n ≈ 0.95 with a slightly higher score, suspect a boundary artefact
   (n hugging 1 fakes clustering out of a slow trend). Check the score gap, and fit each half of the data separately.
 
-### 6. Kalshi timing link ✓ (one check question still open)
+### 6. Kalshi timing link ✓
 - n = share of moves that are direct follow-ups; 1/(1 − n) = burst size.
 - 1/β = typical wait for a follow-up.
 - Follow-ups still expected s hours after an event, if none has come yet: n·e^(−βs).
@@ -89,8 +89,12 @@ Live notes with the same content: [Hawkes process lesson notes](https://claude.a
 | Q13 | 21 Dec (owner) | How does the fast-scoring recursion work? | R = leftover boost of all earlier events (units of α). Next event: old R fades and the previous event adds 1, both over the same gap: R(tᵢ) = e^(−β·gap)(R(tᵢ₋₁) + 1). β = 1, events 0, 0.5, 0.8 → R(0.8) = 1.19 = e^(−0.8) + e^(−0.3). |
 | Q14 | 21 Dec (owner) | Is the Kalshi-section β the Hawkes β? | Yes, the fitted fading speed. Not the finance beta (co-movement with BTC, Phase 10.0). |
 | Q15 | 21 Dec (owner) | SE formula: σ/√N? | σ/√N is for an average. For a fitted parameter: SE = 1/√(−d²log L/dθ²) at the top. Poisson: SE(μ) = √N/T = μ/√N (N = 3, T = 10 → 0.17). Several parameters: invert the Hessian; SE(n) follows from α, β. |
-| Q16 | 21 Dec | n = 0.30 ± 0.20: clustering clearly real? | Open (answer: no, −0.10 to 0.70 includes 0). |
+| Q16 | 21 Dec | n = 0.30 ± 0.20: clustering clearly real? | Owner answered correctly 22 Dec: no, −0.10 to 0.70 includes 0. |
 
+Q17-Q20 are the numbered check questions in the live notes doc; the table continues with the owner's next questions.
+
+| # | When | Question | Answer |
+|---|---|---|---|
 | Q21 | 22 Dec (owner) | What does "is the clustering real?" mean? | Luck bunches events too (Poisson 1/h: ~8% of hours get 3+). Real = more bunching than luck; n ± 2·SE reaching 0 means luck could explain it. |
 | Q22 | 22 Dec (owner) | Why does 0 in the range make clustering "not real"? | It makes it *not proven*, not false: n = 0 (Poisson) fits about as well. 4× the events halves the SE (0.30 ± 0.20 → 0.10 to 0.50 excludes 0). |
 
@@ -110,7 +114,7 @@ territory (Lesson 2); timing is Hawkes.
 ## Check questions
 1. μ = 1/h, α = 0.6, β = 2/h. What are n and the long-run rate?
 2. Events evenly spaced at 1, 5 and 9 h (window 10 h). Which model wins on log-likelihood, Poisson or Hawkes, and why?
-3. (Open from the live session) n = 0.55, β = 2/h. One hour after a headline and no follow-up yet: how many
+3. (Answered correctly 2026-12-22) n = 0.55, β = 2/h. One hour after a headline and no follow-up yet: how many
    follow-ups are still expected?
 4. (Preview) A fit on 400 news events gives n = 0.97 ± 0.02. What do you check before believing it?
 5. (Preview) Poisson log L = −120.0, Hawkes log L = −118.5. Which wins on AIC?
