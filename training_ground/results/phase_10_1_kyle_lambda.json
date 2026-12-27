@@ -1,0 +1,416 @@
+{
+ "phase": "10.1",
+ "prereg": "docs/PHASE_10_1_PREREGISTRATION.md (A1 applied)",
+ "run_at_utc": "2026-12-21T22:34:18+00:00",
+ "git_commit": "ac9be87b2c98aaa3dadf1347ba415ec1b77d9921",
+ "source": "https://data-api.binance.vision/api/v3/klines",
+ "window": [
+  "2024-12-01 00:00:00",
+  "2026-11-30 23:00:00"
+ ],
+ "split": "2026-02-12 00:00:00",
+ "n_boot": 2000,
+ "seed": 101,
+ "verdict": "MOSTLY PERMANENT",
+ "verdict_line": "VERDICT: MOSTLY PERMANENT | lambda=1.042 bp per 1% [0.972, 1.129] | pi=1.064 [0.880, 1.227] | coins with >= 4000 holdout bars: 8/8",
+ "sample_ok": true,
+ "lambda_ci": [
+  0.9723557694949786,
+  1.1294151481309407
+ ],
+ "lambda24_ci": [
+  0.8986157176319769,
+  1.3283194679431731
+ ],
+ "pi_ci": [
+  0.8795941683814075,
+  1.2265669208087382
+ ],
+ "holdout": {
+  "lambda": 1.0421606344471956,
+  "lambda24": 1.10850137140762,
+  "pi": 1.0636569207928432,
+  "tau2": 0.31713317618581205,
+  "lambda_i_raw": [
+   2.2136729478975345,
+   0.7942319914323216,
+   0.9695949130370796,
+   1.180266114918591,
+   1.166421863975176,
+   0.7946633345102314,
+   0.24088272353963713,
+   0.981598439633824
+  ],
+  "lambda_i_se": [
+   0.03772658814711857,
+   0.022672948002746753,
+   0.027707913821067676,
+   0.0272673018137946,
+   0.02653105599250461,
+   0.026364746428998793,
+   0.012610119109719648,
+   0.03739644882469927
+  ],
+  "lambda_i_shrunk": [
+   2.208438685537242,
+   0.7946332253173856,
+   0.9697701587529067,
+   1.1799430895932845,
+   1.1661466692114473,
+   0.7952046184364469,
+   0.24128429437498278,
+   0.981864334353868
+  ],
+  "w_i": [
+   0.9955320466543996,
+   0.9983816557853709,
+   0.9975850069092987,
+   0.9976610245719159,
+   0.9977853529634779,
+   0.9978129703784513,
+   0.9994988370078856,
+   0.9956095593816666
+  ],
+  "lambda24_i_raw": [
+   2.2360602656056026,
+   0.7389620538414458,
+   1.0881844241457066,
+   1.4056042309135937,
+   1.365304982735015,
+   0.6178563707926922,
+   0.25377699333052156,
+   1.2668089924556036
+  ],
+  "lambda24_i_shrunk": [
+   2.12583989136012,
+   0.7530013406541269,
+   1.089313184676482,
+   1.389508046741416,
+   1.3521289679062676,
+   0.6426684772506197,
+   0.2640904178214831,
+   1.251460644850444
+  ],
+  "theta": 4.800256143813804,
+  "theta_se": 0.17620042775237635,
+  "coins": [
+   "ADAUSDT",
+   "BNBUSDT",
+   "BTCUSDT",
+   "ETHUSDT",
+   "LINKUSDT",
+   "LTCUSDT",
+   "TRXUSDT",
+   "XRPUSDT"
+  ]
+ },
+ "fit_for_comparison": {
+  "lambda": 1.935841420220613,
+  "lambda24": 1.943418899720827,
+  "pi": 1.0039143079702006,
+  "tau2": 0.8162718402494841,
+  "lambda_i_raw": [
+   3.1111379089613163,
+   1.1872510102727472,
+   1.0281247700143499,
+   2.212891750832661,
+   2.813692014735443,
+   1.8598448182648797,
+   0.7717841710735948,
+   2.5053162276857144
+  ],
+  "lambda_i_se": [
+   0.040398351766177454,
+   0.02992523335115811,
+   0.030184861226496433,
+   0.03988673959759289,
+   0.036699799955973444,
+   0.031457861005083985,
+   0.0176903697231592,
+   0.04406918556686905
+  ],
+  "lambda_i_shrunk": [
+   3.1087927490046687,
+   1.1880713775693124,
+   1.0291368372456873,
+   2.2123528171868427,
+   2.812245918559943,
+   1.8599368402389032,
+   0.7722302861217873,
+   2.50396453583776
+  ],
+  "w_i": [
+   0.9980046226810732,
+   0.9989041172774009,
+   0.9988850405783484,
+   0.9980547446212112,
+   0.9983526853150915,
+   0.9987891304130014,
+   0.9996167584983302,
+   0.9976264238027117
+  ],
+  "lambda24_i_raw": [
+   2.713644911394243,
+   1.2014348803718577,
+   0.9325078021294393,
+   2.8103734518424877,
+   2.6223116578895906,
+   1.8754182371163355,
+   0.9925630437677957,
+   2.5272192744127624
+  ],
+  "lambda24_i_shrunk": [
+   2.6529309620918173,
+   1.2348535615625758,
+   0.9787468666037775,
+   2.743475603657876,
+   2.5776068992947527,
+   1.8787790257620898,
+   1.0078295795195902,
+   2.473128699274138
+  ],
+  "theta": 8.453465041986838,
+  "theta_se": 0.1962292590637173,
+  "coins": [
+   "ADAUSDT",
+   "BNBUSDT",
+   "BTCUSDT",
+   "ETHUSDT",
+   "LINKUSDT",
+   "LTCUSDT",
+   "TRXUSDT",
+   "XRPUSDT"
+  ]
+ },
+ "holdout_rows": {
+  "ADAUSDT": 6984,
+  "BNBUSDT": 6984,
+  "BTCUSDT": 6984,
+  "ETHUSDT": 6984,
+  "LINKUSDT": 6984,
+  "LTCUSDT": 6984,
+  "TRXUSDT": 6984,
+  "XRPUSDT": 6984
+ },
+ "secondary": {
+  "lambda_without_bounce_mean": 1.1347006789165492,
+  "predictive_next_bar_slope": 0.02114529648989602,
+  "spearman_lambda_vs_log_volume": 0.047619047619047644,
+  "note": "Descriptive only. The next-bar slope is not a trading signal and is before costs.",
+  "pi_with_bounce_in_24h": 0.9677710670817131,
+  "theta_ci": [
+   4.212261112241625,
+   5.326645256724339
+  ],
+  "lambda_i_shrunk_ci": {
+   "ADAUSDT": [
+    2.032575089966708,
+    2.3890613342496536
+   ],
+   "BNBUSDT": [
+    0.6987684000842721,
+    0.899673940418622
+   ],
+   "BTCUSDT": [
+    0.863956306092248,
+    1.0852867446711976
+   ],
+   "ETHUSDT": [
+    0.9015599245471586,
+    1.4953297507164176
+   ],
+   "LINKUSDT": [
+    1.0011672624277081,
+    1.386498874921884
+   ],
+   "LTCUSDT": [
+    0.6601967766295167,
+    0.9529024960490637
+   ],
+   "TRXUSDT": [
+    0.1925318881746636,
+    0.28188427952481304
+   ],
+   "XRPUSDT": [
+    0.7746710697566719,
+    1.20185977957306
+   ]
+  }
+ },
+ "drop_counts": {
+  "BTCUSDT": {
+   "window_bars": 17520,
+   "zero_volume": 0,
+   "short_history": 0,
+   "fit_boundary": 24,
+   "holdout_end": 24,
+   "missing_values": 0,
+   "rows_fit": 10488,
+   "rows_holdout": 6984
+  },
+  "ETHUSDT": {
+   "window_bars": 17520,
+   "zero_volume": 0,
+   "short_history": 0,
+   "fit_boundary": 24,
+   "holdout_end": 24,
+   "missing_values": 0,
+   "rows_fit": 10488,
+   "rows_holdout": 6984
+  },
+  "BNBUSDT": {
+   "window_bars": 17520,
+   "zero_volume": 0,
+   "short_history": 0,
+   "fit_boundary": 24,
+   "holdout_end": 24,
+   "missing_values": 0,
+   "rows_fit": 10488,
+   "rows_holdout": 6984
+  },
+  "XRPUSDT": {
+   "window_bars": 17520,
+   "zero_volume": 0,
+   "short_history": 0,
+   "fit_boundary": 24,
+   "holdout_end": 24,
+   "missing_values": 0,
+   "rows_fit": 10488,
+   "rows_holdout": 6984
+  },
+  "ADAUSDT": {
+   "window_bars": 17520,
+   "zero_volume": 0,
+   "short_history": 0,
+   "fit_boundary": 24,
+   "holdout_end": 24,
+   "missing_values": 0,
+   "rows_fit": 10488,
+   "rows_holdout": 6984
+  },
+  "LTCUSDT": {
+   "window_bars": 17520,
+   "zero_volume": 0,
+   "short_history": 0,
+   "fit_boundary": 24,
+   "holdout_end": 24,
+   "missing_values": 0,
+   "rows_fit": 10488,
+   "rows_holdout": 6984
+  },
+  "LINKUSDT": {
+   "window_bars": 17520,
+   "zero_volume": 0,
+   "short_history": 0,
+   "fit_boundary": 24,
+   "holdout_end": 24,
+   "missing_values": 0,
+   "rows_fit": 10488,
+   "rows_holdout": 6984
+  },
+  "TRXUSDT": {
+   "window_bars": 17520,
+   "zero_volume": 0,
+   "short_history": 0,
+   "fit_boundary": 24,
+   "holdout_end": 24,
+   "missing_values": 0,
+   "rows_fit": 10488,
+   "rows_holdout": 6984
+  }
+ },
+ "coverage": {
+  "BTCUSDT": {
+   "bars": 18240,
+   "expected": 18240,
+   "missing": 0,
+   "off_grid": 0,
+   "zero_volume": 0,
+   "first": "2024-11-01 00:00:00",
+   "last": "2026-11-30 23:00:00",
+   "taker_share_outside_0_1": 0,
+   "sha256": "45ce4570be73743e654e6dcb9f05037de4d200d3acc53fcb5ff444e94562925a"
+  },
+  "ETHUSDT": {
+   "bars": 18240,
+   "expected": 18240,
+   "missing": 0,
+   "off_grid": 0,
+   "zero_volume": 0,
+   "first": "2024-11-01 00:00:00",
+   "last": "2026-11-30 23:00:00",
+   "taker_share_outside_0_1": 0,
+   "sha256": "19cfe3a7c025b8b3032eff040f6a61bba7e50132e89f0c18f0f2ea49ec207308"
+  },
+  "BNBUSDT": {
+   "bars": 18240,
+   "expected": 18240,
+   "missing": 0,
+   "off_grid": 0,
+   "zero_volume": 0,
+   "first": "2024-11-01 00:00:00",
+   "last": "2026-11-30 23:00:00",
+   "taker_share_outside_0_1": 0,
+   "sha256": "7d657e4e7f3ea08cb7cd9f46791b0a4acad32e3a99308a8d1a3bc625925378ee"
+  },
+  "XRPUSDT": {
+   "bars": 18240,
+   "expected": 18240,
+   "missing": 0,
+   "off_grid": 0,
+   "zero_volume": 0,
+   "first": "2024-11-01 00:00:00",
+   "last": "2026-11-30 23:00:00",
+   "taker_share_outside_0_1": 0,
+   "sha256": "52e8478741aff35617b893d47d0500cb79c6c7a2fbe4fe016d2398311e8f27fa"
+  },
+  "ADAUSDT": {
+   "bars": 18240,
+   "expected": 18240,
+   "missing": 0,
+   "off_grid": 0,
+   "zero_volume": 0,
+   "first": "2024-11-01 00:00:00",
+   "last": "2026-11-30 23:00:00",
+   "taker_share_outside_0_1": 0,
+   "sha256": "d0dc4df3daf54237982b4046d4c78951bc72f407bd21f47b7db90c31d1aab159"
+  },
+  "LTCUSDT": {
+   "bars": 18240,
+   "expected": 18240,
+   "missing": 0,
+   "off_grid": 0,
+   "zero_volume": 0,
+   "first": "2024-11-01 00:00:00",
+   "last": "2026-11-30 23:00:00",
+   "taker_share_outside_0_1": 0,
+   "sha256": "e088347fccc2e50f1c4e6d810a7248fc96ec5ea86373e6a53c75007226c69b8a"
+  },
+  "LINKUSDT": {
+   "bars": 18240,
+   "expected": 18240,
+   "missing": 0,
+   "off_grid": 0,
+   "zero_volume": 0,
+   "first": "2024-11-01 00:00:00",
+   "last": "2026-11-30 23:00:00",
+   "taker_share_outside_0_1": 0,
+   "sha256": "f3dee34a899c243971ddaf48724cb351adc915d8e0afc89f318306ac2660320f"
+  },
+  "TRXUSDT": {
+   "bars": 18240,
+   "expected": 18240,
+   "missing": 0,
+   "off_grid": 0,
+   "zero_volume": 0,
+   "first": "2024-11-01 00:00:00",
+   "last": "2026-11-30 23:00:00",
+   "taker_share_outside_0_1": 0,
+   "sha256": "1db49cc3130e7dd5ac688bf38773348ad7922601fa66de92afb47d4118487cf6"
+  }
+ },
+ "caveats": [
+  "Not a trading signal; no costs; one venue; one two-year regime.",
+  "The sentiment control (secondary item 5) needs the Mac news store and was not run."
+ ]
+}
