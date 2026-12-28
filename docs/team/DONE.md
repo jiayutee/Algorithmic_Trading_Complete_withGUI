@@ -18,3 +18,7 @@ One line per finished task: `date · ID · task · PR`. Older history: the Notio
 2026-12-24 · I10 · tests for the desktop chart render and `DataLoadWorker` (Reviewer auto-merge) · #95
 2026-12-24 · team · debrief 2026-12-23 (Reviewer auto-merge) · #93
 2026-12-25 · team · debrief 2026-12-24 (Reviewer auto-merge) · #96
+2026-12-26 · team · debrief 2026-12-25 with scorecard (Reviewer auto-merge) · #97
+2026-12-28 · T11-S2a · local market data stream hub (owner merge; T11 stays open) · #70
+2026-12-28 · T2 slice 2 · Kyle's lambda real-data run, MOSTLY PERMANENT (owner merge; T2 stays open) · #90
+2026-12-28 · I11 · Phase 9.2 harness works on scikit-learn 1.10 (owner merge) · #94

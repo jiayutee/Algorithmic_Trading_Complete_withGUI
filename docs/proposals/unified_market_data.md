@@ -7,7 +7,7 @@ Plan written 2026-12-08 (Phase 0); status last updated **2026-12-28**. Board row
 |---|---|---|
 | S1 | `core/market_data`: fallback chains, circuit breaker, any-interval bars, Binance + Binance mirror + Yahoo | **Merged** (PR #64, 2026-12-08). Live-checked on the Mac 2026-12-08: 6/6 symbols, 4/4 quotes, 0.2–0.8 s each |
 | S2a | Local stream hub `ws://127.0.0.1:8765` (`core/market_data/hub.py`), first app owns it, others attach | **Merged** (PR #70, 2026-12-28) |
-| S2b-1 | Shared lightweight-charts page, Dash "Live Chart (beta)" tab, market-hours status and UTC times (section 6, items 1–2) | **In review** (branch `team/T11-20261228`) |
+| S2b-1 | Shared lightweight-charts page, Dash "Live Chart (beta)" tab, market-hours status and UTC times (section 6, items 1–2) | **In review** (PR #102) |
 | S2b-2 | Desktop view of the same page behind a setting | **Next** after S2b-1 merges |
 | S3–S7 | See section 4 | Not started |
 
