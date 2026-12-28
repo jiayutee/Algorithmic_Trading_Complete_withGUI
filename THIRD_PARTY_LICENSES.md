@@ -18,4 +18,4 @@ and what we'd need to do on sale. Keep the upstream LICENSE/NOTICE file next to 
 ## Permissive (MIT / Apache-2.0 / BSD) — keep notices and attribution
 | Component | Source + version | Licence | Where in repo | Notes |
 |---|---|---|---|---|
-| _none yet_ (lightweight-charts arrives in T11 slice S2: Apache-2.0, keep NOTICE and the TradingView attribution link) | | | | |
+| lightweight-charts (minified standalone build, unmodified) | https://github.com/tradingview/lightweight-charts, npm 5.4.0 | Apache-2.0 | `dash_app/assets/chart/vendor/` | `LICENSE` and `NOTICE` sit next to it. Keep the TradingView logo link on the chart (`attributionLogo: true` in `chart.js`) |

@@ -44,7 +44,7 @@ class BarsResult:
     source: str = ""                       # provider that answered ("" if none)
     native_interval: str = ""              # interval actually fetched (differs when resampled)
     delayed: bool = False
-    index_tz: str = "UTC"                  # "UTC" or "exchange-local" (Yahoo frames keep today's app convention)
+    index_tz: str = "UTC"                  # every shipped provider answers in UTC (since S2b)
     attempts: List[Attempt] = field(default_factory=list)
 
     @property

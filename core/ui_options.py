@@ -33,6 +33,7 @@ WORKSPACE_TIPS = {
     "Markets": "Understand what is moving: news, market context, options",
 }
 TAB_WORKSPACE = {
+    "Live Chart (beta)": "Trade",
     "Positions": "Trade", "Orders": "Trade", "PnL Calendar": "Trade",
     "Equity Curve": "Research", "Research Lab": "Research", "Research Loop": "Research",
     "Execution": "Automate", "Agent Monitor": "Automate",
