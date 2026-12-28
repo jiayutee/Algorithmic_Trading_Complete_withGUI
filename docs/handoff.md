@@ -2,7 +2,26 @@
 
 Read this first. After every task, **overwrite the "Last task" block** (keep it under ~25 lines), then move the old block into the log below. Distinguish implemented, tested, merged and deployed. Plan and notebook: [CONTINUATION_PLAN.md](CONTINUATION_PLAN.md), [algotrader_notebook.html](algotrader_notebook.html).
 
-## Last task — 2026-12-25 — Team lead debrief (night of 2026-12-24)
+## Last task — 2026-12-28 — Team lead debrief (night of 2026-12-27)
+**Current task:** nightly debrief (facts from git, GitHub and the owner's thread messages; no Notion). The nights of 12-25 and 12-26 had no debrief PR; the only merge in between was [#97](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/97) (debrief 2026-12-25, auto-merged 2026-12-26).
+**Owner-merged tonight (on the owner's word, 00:31-00:32 Berlin; CI "Run pytest (non-GUI)" green on each PR and on main with all three):**
+- [#70](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/70) T11 S2a stream hub (MEDIUM): implemented and unit-tested. No UI uses it yet and it has not run on live feeds.
+- [#90](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/90) T2 slice 2 (HIGH, research): Kyle's lambda real-data run, verdict MOSTLY PERMANENT ([results](PHASE_10_1_RESULTS.md)). Not an edge or a signal. The sentiment control was not run (needs the Mac news store).
+- [#94](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/94) I11 (MEDIUM): the Phase 9.2 harness works on scikit-learn 1.10; same pre-registered L2 model.
+Merged, not deployed: the Mac checkout needs a `git pull`.
+**Auto-merged tonight:** none.
+**Prepared, not merged (CI green on both, LOW, docs only):**
+- [#98](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/98) Hawkes lesson 3 record: the Reviewer asked for three small fixes; they were pushed right after (45cc2d8) and wait for a re-check by the next Reviewer pass.
+- [#99](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/99) LESSONS line (update every copy of a status). Written by the Reviewer chat, which does not merge its own PRs, so the **owner merges**.
+**Side effect of #90:** the research loop and older experiments now also read Binance klines from the public mirror host.
+**Problems / stuck:** newest PyQt5 crashed on start in the cloud container and is not pinned (new row I13; not checked on the Mac). Until decided, do not upgrade or reinstall PyQt5 there. T1 re-count (due ~2026-12-20) NEEDS MAC; branch protection on main still off on the board (T10).
+**Next steps:** T2 slice 3 (`docs/kyle_lambda_explained.md`) and T11 S2b (chart page) are unblocked and `ready` for the next lead brief. Owner: say "pin it" for I13, merge #99, pick the first UI slice (T7). Mac: `git pull`, T1 re-count, AI research eval.
+**Also:** since tonight each scheduled team task reuses one permanent chat (owner's request).
+**Related open issues:** BOARD T1, T2, T7, T10, T11, I13.
+
+## Log of earlier tasks (newest entries are at the bottom)
+
+## Previous — 2026-12-25 — Team lead debrief (night of 2026-12-24)
 **Current task:** nightly debrief + weekly scorecard (facts from git + GitHub only; no Notion).
 **Auto-merged by the Reviewer pass (00:29 Berlin, LOW, CI "Run pytest (non-GUI)" green on it and on main after the merge):** [#96](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/96) debrief 2026-12-24. Docs only; no production code merged tonight.
 **No new work tonight:** no board row was `ready`, so the lead brief planned nothing and the work session opened no PR.
@@ -26,8 +45,6 @@ Rejected on merit 0, reverted 0. From the earlier period: #65 (Researcher) owner
 **Problems / stuck:** the team is idle until the owner acts. #70 (since 2026-12-10), #90 (since 2026-12-21) and #94 (since 2026-12-23) wait for a merge; T1 re-count (due ~2026-12-20) NEEDS MAC; branch protection on main still off on the board (T10). The I10 row stays until #94 merges.
 **Next steps:** owner decides #94, #90, #70 (unblocks T2 slice 3 and T11 S2b) and picks the first UI slice (T7). Mac: `git pull`, T1 re-count, AI research eval.
 **Related open issues:** BOARD T1, T2, T7, T10, T11, I10, I11.
-
-## Log of earlier tasks (newest entries are at the bottom)
 
 ## Previous — 2026-12-24 — Team lead debrief (night of 2026-12-23)
 **Current task:** nightly debrief (facts from git + GitHub only; no Notion).
