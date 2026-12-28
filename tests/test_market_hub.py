@@ -10,7 +10,7 @@ import pandas as pd
 import pytest
 
 from core.market_data import MarketData, MarketDataProvider, Quote
-from core.market_data.hub import HubState, StreamHub, frame_to_bars, quote_status, start_or_attach
+from core.market_data.hub import HubState, StreamHub, frame_to_bars, quote_status, session_time_ms, start_or_attach
 from core.news_health import SourceHealthRegistry
 
 T0_MS = 1_767_225_600_000  # 2026-01-01 00:00 UTC
@@ -303,7 +303,7 @@ def test_trailing_price_now_row_is_folded_into_its_bar():
 def test_closed_market_says_so_and_does_not_move_the_candle():
     st, p, _ = stock_state(nyse_hours(), "2026-12-28 23:00")
     st.subscribe("c", "AAPL", "1h")
-    p.quotes = [(ms("2026-12-28 21:00"), 9.0)]
+    p.quotes = [(ms("2026-12-28 21:30"), 9.0)]            # after-hours print
     msgs = [m for _, m in st.tick()]
     assert [m["type"] for m in msgs] == ["quote"]
     assert msgs[0]["status"] == "Market closed" and msgs[0]["market_open"] is False
@@ -327,3 +327,17 @@ def test_stock_quotes_are_polled_slowly_and_a_new_viewer_gets_one_at_once():
     clock[0] += 30
     st.tick()                                              # closed: once a minute
     assert p.quote_calls == 4
+
+
+@pytest.mark.parametrize("stamp", ["2026-12-28 21:00:00", "2026-12-28 21:02:10"])
+def test_closing_print_lands_in_the_last_bar_of_the_session(stamp):
+    st, p, _ = stock_state(nyse_hours(), "2026-12-28 21:05")
+    st.subscribe("c", "AAPL", "1h")
+    p.quotes = [(ms(stamp), 9.0)]
+    forming = [m["bar"] for _, m in st.tick() if m["type"] == "bar" and not m["closed"]]
+    assert forming[0][0] == ms("2026-12-28 20:30") and forming[0][4] == 9.0
+    assert session_time_ms("stock", ms(stamp)) == ms("2026-12-28 21:00") - 1      # a 1m chart gets no extra 16:00 bar
+
+
+def test_prices_well_after_the_close_are_outside_the_session():
+    assert session_time_ms("stock", ms("2026-12-28 21:06")) is None and session_time_ms("crypto", 5) == 5

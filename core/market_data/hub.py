@@ -36,6 +36,7 @@ HOST = "127.0.0.1"
 MAX_HISTORY_DAYS = 400.0
 POLL_OPEN_S = 10.0         # non-crypto quotes: seconds between polls while the market is open / closed
 POLL_CLOSED_S = 60.0
+CLOSE_GRACE_MIN = 5        # a price this many minutes after the close is still the closing price
 LIVE_MAX_AGE_S = 120.0     # an older price in an open market is not called "Live"
 Key = Tuple[str, str]  # (symbol, interval)
 
@@ -62,6 +63,18 @@ def quote_status(is_open: Optional[bool], stale: bool, delayed: bool, age_s: flo
     if stale:
         return "Stale"
     return "Delayed" if delayed or age_s > LIVE_MAX_AGE_S else "Live"
+
+
+def session_time_ms(kind: str, ts_ms: int) -> Optional[int]:
+    """The time at which a price counts for candles, or None if it is from outside the session. The official close prints at
+    or just after the bell (NYSE closing auction), so it counts for the last moment of the session, not for a new bar."""
+    if market_open(kind, ts_ms / 1000.0) is not False:
+        return ts_ms
+    minute = ts_ms // 60_000
+    for m in range(minute - 1, minute - 1 - CLOSE_GRACE_MIN, -1):
+        if market_open(kind, m * 60.0):
+            return (m + 1) * 60_000 - 1
+    return None
 
 
 class HubState:
@@ -159,13 +172,14 @@ class HubState:
                                    "age_s": round(age, 3), "source": q.source, "delayed": bool(q.delayed),
                                    "stale": bool(qr.stale), "market_open": is_open,
                                    "status": quote_status(is_open, bool(qr.stale), bool(q.delayed), age)}))
-            if qr.stale or market_open(kind, q.ts_ms / 1000.0) is False:
+            t_ms = session_time_ms(kind, int(q.ts_ms))
+            if qr.stale or t_ms is None:
                 continue  # neither a stale price nor a print from outside the session may move a live candle
             for key, (recipients, agg) in live.items():
                 if agg is None:
                     continue
                 with self._lock:
-                    forming, closed = agg.on_trade(int(q.ts_ms), q.price, 0.0)
+                    forming, closed = agg.on_trade(t_ms, q.price, 0.0)
                 if closed is not None:
                     out.append((recipients, {"type": "bar", "symbol": symbol, "interval": key[1],
                                                       "bar": _bar_list(closed), "closed": True}))
