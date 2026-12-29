@@ -22,3 +22,5 @@ One line per finished task: `date · ID · task · PR`. Older history: the Notio
 2026-12-28 · T11-S2a · local market data stream hub (owner merge; T11 stays open) · #70
 2026-12-28 · T2 slice 2 · Kyle's lambda real-data run, MOSTLY PERMANENT (owner merge; T2 stays open) · #90
 2026-12-28 · I11 · Phase 9.2 harness works on scikit-learn 1.10 (owner merge) · #94
+2026-12-29 · T2 · Phase 10.1 Kyle's lambda complete: slice 3 teaching doc (Reviewer auto-merge); optional sentiment control not run, NEEDS MAC · #103
+2026-12-29 · team · debrief 2026-12-28, board plan 2026-12-28, Hawkes lesson 3 record (Reviewer auto-merge) · #100, #101, #98

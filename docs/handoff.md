@@ -2,7 +2,22 @@
 
 Read this first. After every task, **overwrite the "Last task" block** (keep it under ~25 lines), then move the old block into the log below. Distinguish implemented, tested, merged and deployed. Plan and notebook: [CONTINUATION_PLAN.md](CONTINUATION_PLAN.md), [algotrader_notebook.html](algotrader_notebook.html).
 
-## Last task — 2026-12-28 — Team lead debrief (night of 2026-12-27)
+## Last task — 2026-12-29 — Team lead debrief (night of 2026-12-28)
+**Current task:** nightly debrief (facts from git, GitHub and the team's threads; no Notion).
+**Auto-merged by the Reviewer pass (00:33 Berlin, LOW, docs only; CI "Run pytest (non-GUI)" green on each and on main with all four):**
+- [#103](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/103) T2 slice 3: teaching doc [kyle_lambda_explained.md](kyle_lambda_explained.md), checked against the result JSON. **This completes T2 (Phase 10.1).** Verdict unchanged: MOSTLY PERMANENT, not an edge or a signal. The optional sentiment control was never run (needs the Mac news store).
+- [#98](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/98) Hawkes lesson 3 record; [#101](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/101) board plan 2026-12-28; [#100](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/100) debrief 2026-12-28.
+**Prepared, not merged (CI green, no conflict). Owner merges both:**
+- [#102](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/102) T11 S2b-1 (MEDIUM): "Live Chart (beta)" tab in Dash on the stream hub, market-hours badge, UTC bars. Plotly stays the default. BTCUSDT was seen updating live in a browser in the cloud; stocks, FX and futures were NOT checked on real data (Yahoo is blocked there). The Reviewer approved the previous head; one later commit (003245a, last candle ends on the official close) has not been re-reviewed.
+- [#99](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/99) LESSONS line, open since 2026-12-28 (written by the Reviewer chat, which does not merge its own PRs).
+**Owner-merged tonight:** none.
+**Problems / stuck:** no board row is `ready` now, so the next work session has nothing to start until #102 merges or the owner unblocks a row. PyQt5 is still not pinned (I13): do not upgrade or reinstall it on the Mac. T1 re-count (due ~2026-12-20) NEEDS MAC; branch protection on main still off on the board (T10).
+**Next steps:** owner merges #102, then on the Mac runs `git pull` and opens AAPL in the new tab; next slice is the desktop view of the chart (S2b-2). Owner: say "pin it" for I13, merge #99, pick the first UI slice (T7). Mac: T1 re-count, AI research eval.
+**Related open issues:** BOARD T1, T7, T10, T11, I13.
+
+## Log of earlier tasks (newest entries are at the bottom)
+
+## Previous — 2026-12-28 — Team lead debrief (night of 2026-12-27)
 **Current task:** nightly debrief (facts from git, GitHub and the owner's thread messages; no Notion). The nights of 12-25 and 12-26 had no debrief PR; the only merge in between was [#97](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/97) (debrief 2026-12-25, auto-merged 2026-12-26).
 **Owner-merged tonight (on the owner's word, 00:31-00:32 Berlin; CI "Run pytest (non-GUI)" green on each PR and on main with all three):**
 - [#70](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/70) T11 S2a stream hub (MEDIUM): implemented and unit-tested. No UI uses it yet and it has not run on live feeds.
@@ -18,8 +33,6 @@ Merged, not deployed: the Mac checkout needs a `git pull`.
 **Next steps:** T2 slice 3 (`docs/kyle_lambda_explained.md`) and T11 S2b (chart page) are unblocked and `ready` for the next lead brief. Owner: say "pin it" for I13, merge #99, pick the first UI slice (T7). Mac: `git pull`, T1 re-count, AI research eval.
 **Also:** since tonight each scheduled team task reuses one permanent chat (owner's request).
 **Related open issues:** BOARD T1, T2, T7, T10, T11, I13.
-
-## Log of earlier tasks (newest entries are at the bottom)
 
 ## Previous — 2026-12-25 — Team lead debrief (night of 2026-12-24)
 **Current task:** nightly debrief + weekly scorecard (facts from git + GitHub only; no Notion).
