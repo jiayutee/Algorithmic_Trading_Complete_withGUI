@@ -100,22 +100,29 @@ _INTRADAY_SECONDS = {"1m": 60, "2m": 120, "3m": 180, "5m": 300, "15m": 900, "30m
 def bar_close_times(index: pd.DatetimeIndex, interval: str, symbol: str) -> pd.DatetimeIndex | None:
     """UTC-naive time at which each bar (UTC-naive START label) is complete; ``None`` = weekly and longer, not handled.
 
-    Daily bars: crypto closes at the next UTC midnight; US stocks/ETFs at 16:00 New York (13:00 half days are not
-    modelled). For anything else (indices, futures, FX, foreign listings such as ``7203.T``) the closing time is not known
-    here, so the START of the bar's date is returned: that can only make news late, never early.
+    Crypto trades around the clock: start + interval (daily: the next UTC midnight). US stocks/ETFs: daily bars close at
+    16:00 New York, and an intraday bar never closes later than that (the last hourly bar runs 15:30-16:00); 13:00 half
+    days are not modelled. For anything else (indices, futures, FX, foreign listings such as ``7203.T``) the session is
+    not known here, so the bar's START is returned: that can only make news late, never early.
     """
     from core.instruments import kind_of
     interval = str(interval or "1d").lower()
-    if interval in _INTRADAY_SECONDS:
-        return index + pd.Timedelta(seconds=_INTRADAY_SECONDS[interval])
-    if interval != "1d":
+    seconds = _INTRADAY_SECONDS.get(interval)
+    if seconds is None and interval != "1d":
         return None
-    kind, days = kind_of(symbol), index.normalize()
+    starts = index if seconds else index.normalize()
+    ends = starts + pd.Timedelta(seconds=seconds or 86400)
+    kind = kind_of(symbol)
     if kind == "crypto" or symbol.strip().upper().endswith("-USD"):
-        return days + pd.Timedelta(days=1)
-    if kind in ("stock", "etf") and "." not in symbol:
-        return (days + pd.Timedelta(hours=16)).tz_localize("America/New_York").tz_convert("UTC").tz_localize(None)
-    return days
+        return ends
+    if kind not in ("stock", "etf") or "." in symbol:
+        return starts
+    ny = "America/New_York"
+    dates = starts.tz_localize("UTC").tz_convert(ny).tz_localize(None).normalize() if seconds else starts
+    session_close = (dates + pd.Timedelta(hours=16)).tz_localize(ny).tz_convert("UTC").tz_localize(None)
+    if not seconds:
+        return session_close
+    return ends.where((ends <= session_close) | (starts >= session_close), session_close)   # after-hours bars: no cap
 
 
 def _assign_news_to_bars(news_df: pd.DataFrame, labels: pd.DatetimeIndex, closes: pd.DatetimeIndex) -> pd.DataFrame:
