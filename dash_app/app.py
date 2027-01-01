@@ -32,6 +32,7 @@ import dash_bootstrap_components as dbc
 
 from dash_app.layout import build_layout
 from dash_app.callbacks import register_callbacks
+from dash_app.live_chart import ASSETS_IGNORE, register_live_chart_callbacks
 
 # ---------------------------------------------------------------------------
 # App instance
@@ -46,6 +47,7 @@ app = dash.Dash(
     # Suppress callback exceptions so placeholder IDs from future phases don't
     # raise errors in Phase 1.1.
     suppress_callback_exceptions=True,
+    assets_ignore=ASSETS_IGNORE,
     meta_tags=[{"name": "viewport", "content": "width=device-width, initial-scale=1"}],
 )
 
@@ -58,6 +60,7 @@ app.index_string = app.index_string.replace("{%css%}", "{%css%}\n        <style>
 register_callbacks(app)
 from dash_app.news_context import register_context_callbacks
 register_context_callbacks(app)
+register_live_chart_callbacks(app)
 
 # ---------------------------------------------------------------------------
 # Run

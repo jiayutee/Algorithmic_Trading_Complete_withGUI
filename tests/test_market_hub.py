@@ -10,7 +10,7 @@ import pandas as pd
 import pytest
 
 from core.market_data import MarketData, MarketDataProvider, Quote
-from core.market_data.hub import HubState, StreamHub, frame_to_bars, start_or_attach
+from core.market_data.hub import HubState, StreamHub, frame_to_bars, quote_status, session_time_ms, start_or_attach
 from core.news_health import SourceHealthRegistry
 
 T0_MS = 1_767_225_600_000  # 2026-01-01 00:00 UTC
@@ -251,3 +251,93 @@ def test_unsubscribe_normalises_symbol_and_interval():
     st.subscribe("c1", "BTCUSDT", "1m")
     st.unsubscribe("c1", " btcusdt ", " 1m ")
     assert st.subs == {} and st.aggs == {}
+
+
+# ------------------------------------------------------------------ S2b: market hours, off-grid bars, polling rate
+def stock_state(bars, now):
+    """One stock provider; returns (state, provider, clock list whose [0] is 'now' in epoch seconds)."""
+    p = Prov(bars=bars)
+    p.kinds, p.native_intervals = frozenset({"stock"}), frozenset({"1h"})
+    clock = [pd.Timestamp(now, tz="UTC").timestamp()]
+    m = MarketData({"stock": [p]}, health=SourceHealthRegistry(threshold=99, base_cooldown=1.0, clock=lambda: 0.0),
+                   kind_of=lambda s: "stock", clock=lambda: clock[0])
+    return HubState(m, clock=lambda: clock[0]), p, clock
+
+
+def nyse_hours(last=None):
+    idx = list(pd.date_range("2026-12-28 14:30", periods=3, freq="1h")) + ([pd.Timestamp(last)] if last else [])
+    n = len(idx)
+    return pd.DataFrame({"Open": [1.0] * n, "High": [2.0] * n, "Low": [0.5] * n, "Close": [1.5] * n, "Volume": [10.0] * n},
+                        index=pd.DatetimeIndex(idx, name="Datetime"))
+
+
+def ms(s):
+    return int(pd.Timestamp(s, tz="UTC").timestamp() * 1000)
+
+
+def test_quote_status():
+    assert quote_status(True, False, False, 5) == "Live" and quote_status(None, False, False, 5) == "Live"
+    assert quote_status(True, False, True, 5) == "Delayed" and quote_status(True, False, False, 900) == "Delayed"
+    assert quote_status(True, True, False, 5) == "Stale"
+    assert quote_status(False, True, True, 9999) == "Market closed"
+
+
+def test_hourly_stock_bars_at_half_past_keep_updating():
+    st, p, _ = stock_state(nyse_hours(), "2026-12-28 17:10")
+    st.subscribe("c", "AAPL", "1h")                       # bars at 14:30, 15:30, 16:30
+    p.quotes = [(ms("2026-12-28 17:10"), 3.0)]
+    bars = [m for _, m in st.tick() if m["type"] == "bar"]
+    assert [(m["bar"][0], m["bar"][4], m["closed"]) for m in bars] == [(ms("2026-12-28 16:30"), 3.0, False)]
+
+
+def test_trailing_price_now_row_is_folded_into_its_bar():
+    st, _, _ = stock_state(nyse_hours(last="2026-12-28 17:12:33"), "2026-12-28 17:13")
+    msg = st.subscribe("c", "AAPL", "1h")
+    assert [b[0] for b in msg["bars"]][-1] == ms("2026-12-28 16:30") and len(msg["bars"]) == 3
+    assert msg["bars"][-1][5] == 20.0
+    st, _, _ = stock_state(nyse_hours(last="2026-12-28 17:42:33"), "2026-12-28 17:43")
+    msg = st.subscribe("c", "AAPL", "1h")                  # first price of the next hour: its own bar, on the grid
+    assert [b[0] for b in msg["bars"]][-1] == ms("2026-12-28 17:30") and len(msg["bars"]) == 4
+
+
+def test_closed_market_says_so_and_does_not_move_the_candle():
+    st, p, _ = stock_state(nyse_hours(), "2026-12-28 23:00")
+    st.subscribe("c", "AAPL", "1h")
+    p.quotes = [(ms("2026-12-28 21:30"), 9.0)]            # after-hours print
+    msgs = [m for _, m in st.tick()]
+    assert [m["type"] for m in msgs] == ["quote"]
+    assert msgs[0]["status"] == "Market closed" and msgs[0]["market_open"] is False
+
+
+def test_stock_quotes_are_polled_slowly_and_a_new_viewer_gets_one_at_once():
+    st, p, clock = stock_state(nyse_hours(), "2026-12-28 17:10")
+    p.quotes = [(ms("2026-12-28 17:10"), 3.0)] * 9
+    st.subscribe("c", "AAPL", "1h")
+    for _ in range(5):                                     # 0, 2, 4, 6, 8 s: one poll
+        st.tick()
+        clock[0] += 2
+    assert p.quote_calls == 1
+    st.tick()                                              # 10 s
+    assert p.quote_calls == 2
+    st.subscribe("d", "AAPL", "1h")
+    st.tick()
+    assert p.quote_calls == 3
+    clock[0] = ms("2026-12-28 22:00") / 1000
+    st.tick()
+    clock[0] += 30
+    st.tick()                                              # closed: once a minute
+    assert p.quote_calls == 4
+
+
+@pytest.mark.parametrize("stamp", ["2026-12-28 21:00:00", "2026-12-28 21:02:10"])
+def test_closing_print_lands_in_the_last_bar_of_the_session(stamp):
+    st, p, _ = stock_state(nyse_hours(), "2026-12-28 21:05")
+    st.subscribe("c", "AAPL", "1h")
+    p.quotes = [(ms(stamp), 9.0)]
+    forming = [m["bar"] for _, m in st.tick() if m["type"] == "bar" and not m["closed"]]
+    assert forming[0][0] == ms("2026-12-28 20:30") and forming[0][4] == 9.0
+    assert session_time_ms("stock", ms(stamp)) == ms("2026-12-28 21:00") - 1      # a 1m chart gets no extra 16:00 bar
+
+
+def test_prices_well_after_the_close_are_outside_the_session():
+    assert session_time_ms("stock", ms("2026-12-28 21:06")) is None and session_time_ms("crypto", 5) == 5

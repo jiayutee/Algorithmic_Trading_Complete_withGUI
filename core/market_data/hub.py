@@ -7,13 +7,15 @@ Protocol (JSON text frames):
     client -> {"op": "subscribe", "symbol": "BTCUSDT", "interval": "1m", "days": 2}
     hub    -> {"type": "history", "symbol", "interval", "bars": [[t_ms, o, h, l, c, v], ...], "source", "delayed", "attempts"}
     hub    -> {"type": "bar", "symbol", "interval", "bar": [t_ms, o, h, l, c, v], "closed": false}   (every poll)
-    hub    -> {"type": "quote", "symbol", "price", "ts_ms", "age_s", "source", "delayed", "stale"}
+    hub    -> {"type": "quote", "symbol", "price", "ts_ms", "age_s", "source", "delayed", "stale",
+               "market_open": true|false|null, "status": "Live"|"Delayed"|"Stale"|"Market closed"}
     client -> {"op": "unsubscribe", "symbol": "BTCUSDT", "interval": "1m"}
     hub    -> {"type": "error", "message": ...}   (bad request; the connection stays open)
 
 S2a limits: live bars are built from POLLED quotes (``poll_s``, default 2 s), so their volume is 0 and a bar's high/low
 only sees the polled prices; true trade streams come with S3. A closed bar is final (BarAggregator rule). One quote poll
-per symbol is shared by every subscriber and interval. Localhost only; there is no auth, so never bind it elsewhere.
+per symbol is shared by every subscriber and interval; only crypto is polled every ``poll_s``, other kinds every 10 s
+(60 s while their market is closed), because their free source (Yahoo) rate-limits. All times are UTC. Localhost only; there is no auth, so never bind it elsewhere.
 """
 from __future__ import annotations
 
@@ -25,12 +27,17 @@ import time
 from typing import Dict, List, Optional, Set, Tuple
 
 from core.logger import logger
-from core.market_data.aggregator import BarAggregator, parse_interval
+from core.market_data.aggregator import BarAggregator, align_bars, parse_interval
 from core.market_data.models import Bar
+from core.market_data.sessions import market_open
 
 DEFAULT_PORT = 8765
 HOST = "127.0.0.1"
 MAX_HISTORY_DAYS = 400.0
+POLL_OPEN_S = 10.0         # non-crypto quotes: seconds between polls while the market is open / closed
+POLL_CLOSED_S = 60.0
+CLOSE_GRACE_MIN = 5        # a price this many minutes after the close is still the closing price
+LIVE_MAX_AGE_S = 120.0     # an older price in an open market is not called "Live"
 Key = Tuple[str, str]  # (symbol, interval)
 
 
@@ -49,6 +56,27 @@ def frame_to_bars(df) -> List[Bar]:
             for t, o, h, lo, c, v in zip(t_ms, df["Open"], df["High"], df["Low"], df["Close"], df["Volume"].fillna(0.0))]
 
 
+def quote_status(is_open: Optional[bool], stale: bool, delayed: bool, age_s: float) -> str:
+    """The badge every front end shows next to a price. Closed wins: an old price is the right one after the close."""
+    if is_open is False:
+        return "Market closed"
+    if stale:
+        return "Stale"
+    return "Delayed" if delayed or age_s > LIVE_MAX_AGE_S else "Live"
+
+
+def session_time_ms(kind: str, ts_ms: int) -> Optional[int]:
+    """The time at which a price counts for candles, or None if it is from outside the session. The official close prints at
+    or just after the bell (NYSE closing auction), so it counts for the last moment of the session, not for a new bar."""
+    if market_open(kind, ts_ms / 1000.0) is not False:
+        return ts_ms
+    minute = ts_ms // 60_000
+    for m in range(minute - 1, minute - 1 - CLOSE_GRACE_MIN, -1):
+        if market_open(kind, m * 60.0):
+            return (m + 1) * 60_000 - 1
+    return None
+
+
 class HubState:
     """Everything the hub knows, without any I/O: subscriptions, one aggregator per (symbol, interval), last quote.
 
@@ -60,6 +88,7 @@ class HubState:
         self.clock = clock
         self.aggs: Dict[Key, BarAggregator] = {}
         self.subs: Dict[Key, Set[object]] = {}
+        self._next_poll: Dict[str, float] = {}      # symbol -> earliest time of its next quote poll
         # subscribe/tick run in worker threads (asyncio.to_thread), add/unsubscribe on the event loop: every read or
         # write of subs/aggs holds this lock. Network calls (get_bars/get_quote) happen outside it.
         self._lock = threading.RLock()
@@ -72,17 +101,15 @@ class HubState:
         days = max(0.01, min(float(days), MAX_HISTORY_DAYS))
         key = (symbol, interval)
         res = self.md.get_bars(symbol, interval, days=days)
-        bars = frame_to_bars(res.df)
+        bars, offset = align_bars(frame_to_bars(res.df), interval)
         with self._lock:
             if key not in self.aggs:
-                agg = BarAggregator(interval)
+                agg = BarAggregator(interval, offset)
                 if bars:
                     agg.seed(bars[-1])
                 self.aggs[key] = agg
         if register:
             self.add(client, symbol, interval)
-        # index_tz "exchange-local" (Yahoo): times were read as UTC, so stock bars are offset by the exchange's UTC
-        # offset until the hub normalises them (S2b). The flag lets the chart say so.
         return {"type": "history", "symbol": symbol, "interval": interval, "bars": [_bar_list(b) for b in bars],
                 "source": res.source, "delayed": bool(res.delayed), "index_tz": res.index_tz,
                 "attempts": [list(a) for a in res.attempts]}
@@ -93,6 +120,7 @@ class HubState:
             if key not in self.aggs:
                 self.aggs[key] = BarAggregator(key[1])
             self.subs.setdefault(key, set()).add(client)
+            self._next_poll.pop(key[0], None)           # a new viewer gets a price now, not at the next slow poll
 
     def unsubscribe(self, client, symbol: Optional[str] = None, interval: Optional[str] = None) -> None:
         sym = None if symbol is None else str(symbol).strip().upper()
@@ -119,6 +147,13 @@ class HubState:
         out: List[Tuple[Set[object], dict]] = []
         now = self.clock()
         for symbol in self.symbols():
+            kind = self.md.kind_of(symbol)
+            is_open = market_open(kind, now)
+            with self._lock:
+                if now < self._next_poll.get(symbol, 0.0):
+                    continue
+                if kind != "crypto":
+                    self._next_poll[symbol] = now + (POLL_CLOSED_S if is_open is False else POLL_OPEN_S)
             try:
                 qr = self.md.get_quote(symbol)
             except Exception as exc:  # noqa: BLE001 -- MarketData should not raise, but a hub must never die on one symbol
@@ -132,16 +167,19 @@ class HubState:
             everyone = set().union(*(r for r, _ in live.values())) if live else set()
             if not everyone:
                 continue
+            age = q.age_s(now)
             out.append((everyone, {"type": "quote", "symbol": symbol, "price": q.price, "ts_ms": int(q.ts_ms),
-                                   "age_s": round(q.age_s(now), 3), "source": q.source, "delayed": bool(q.delayed),
-                                   "stale": bool(qr.stale)}))
-            if qr.stale:
-                continue  # a stale price must not move a live candle
+                                   "age_s": round(age, 3), "source": q.source, "delayed": bool(q.delayed),
+                                   "stale": bool(qr.stale), "market_open": is_open,
+                                   "status": quote_status(is_open, bool(qr.stale), bool(q.delayed), age)}))
+            t_ms = session_time_ms(kind, int(q.ts_ms))
+            if qr.stale or t_ms is None:
+                continue  # neither a stale price nor a print from outside the session may move a live candle
             for key, (recipients, agg) in live.items():
                 if agg is None:
                     continue
                 with self._lock:
-                    forming, closed = agg.on_trade(int(q.ts_ms), q.price, 0.0)
+                    forming, closed = agg.on_trade(t_ms, q.price, 0.0)
                 if closed is not None:
                     out.append((recipients, {"type": "bar", "symbol": symbol, "interval": key[1],
                                                       "bar": _bar_list(closed), "closed": True}))
@@ -262,7 +300,7 @@ class StreamHub:
 def start_or_attach(market_data=None, port: Optional[int] = None, poll_s: float = 2.0) -> Tuple[str, Optional[StreamHub]]:
     """First app to call this owns the hub; later ones get (url, None) and simply connect to the url.
 
-    Caveat (S2a): (url, None) also comes back when an unrelated program holds the port; a client should check that the
-    first reply to a subscribe is a ``history`` or ``error`` message before trusting the url (S2b adds that check)."""
+    Caveat: (url, None) also comes back when an unrelated program holds the port, so a client must check that the first
+    reply to a subscribe is a ``history`` or ``error`` message (the chart page, dash_app/assets/chart/chart.js, does)."""
     hub = StreamHub(market_data, port=port, poll_s=poll_s)
     return (hub.url, hub) if hub.start() else (hub.url, None)

@@ -88,3 +88,17 @@ def test_the_loader_falls_back_to_the_chart_endpoint_when_the_library_is_rate_li
     assert len(out) == 30
     monkeypatch.setattr("core.yahoo_chart.fetch_chart", lambda *a, **k: yc._empty())
     assert dl.DataLoader()._get_yahoo_historical("AAPL", 60, "1d").empty                    # both failed: empty, as before
+
+
+def test_utc_mode_keeps_intraday_times_in_utc():
+    body = payload(n=3, tsstart=1_782_912_600)                       # 2026-07-01 13:30 UTC = 09:30 New York
+    assert yc.fetch_chart("AAPL", 5, "60m", session=Sess([R(200, body)]), utc=True).index[0] == pd.Timestamp("2026-07-01 13:30")
+    assert yc.fetch_chart("AAPL", 5, "60m", session=Sess([R(200, body)])).index[0] == pd.Timestamp("2026-07-01 08:30")
+
+
+def test_utc_mode_daily_bars_use_the_exchange_date_in_both_dst_regimes():
+    # London midnight in July is 23:00 UTC the day before; today's (winter) offset 0 alone would label it 30 June.
+    body = payload(n=1, tsstart=1_782_860_400, gmtoffset=0)
+    body["chart"]["result"][0]["meta"]["exchangeTimezoneName"] = "Europe/London"
+    df = yc.fetch_chart("EURUSD=X", 5, "1d", session=Sess([R(200, body)]), utc=True)
+    assert list(df.index) == [pd.Timestamp("2026-07-01")] and df.index.tz is None and df.index.name == "Datetime"

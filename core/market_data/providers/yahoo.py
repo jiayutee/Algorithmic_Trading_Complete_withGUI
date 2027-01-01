@@ -1,6 +1,7 @@
 """Yahoo Finance chart API (public, no key, no crumb): every asset kind, the free fallback of last resort.
 
-Bars use the existing ``core.yahoo_chart.fetch_chart`` (adjusted, exchange-local index, as the app already shows them).
+Bars use the existing ``core.yahoo_chart.fetch_chart`` (adjusted) with ``utc=True``: the rest of the app still
+uses exchange-local times, but everything in core/market_data is UTC, so stock and FX candles line up with quotes.
 Quotes read the chart endpoint's ``meta.regularMarketPrice`` and ``regularMarketTime`` (UTC epoch seconds).
 Futures on Yahoo are delayed (typically 10-30 min), so they are flagged ``delayed``.
 """
@@ -34,7 +35,7 @@ class YahooProvider(MarketDataProvider):
     name = "yahoo"
     kinds = frozenset({"crypto", "stock", "etf", "index", "future", "fx"})
     native_intervals = frozenset(_TO_YAHOO)
-    index_tz = "exchange-local"
+    index_tz = "UTC"
     delayed_kinds = frozenset({"future"})
 
     def __init__(self, session: Optional[requests.Session] = None, timeout: float = 10.0, fetch=fetch_chart):
@@ -43,7 +44,7 @@ class YahooProvider(MarketDataProvider):
     def get_bars(self, symbol: str, interval: str, days: float) -> pd.DataFrame:
         days = min(float(days), _MAX_DAYS.get(interval, days))
         return self._fetch(yahoo_symbol(symbol), days=max(1, int(round(days))), interval=_TO_YAHOO[interval],
-                           timeout=self._timeout, retries=1, session=self._session)
+                           timeout=self._timeout, retries=1, session=self._session, utc=True)
 
     def get_quote(self, symbol: str) -> Optional[Quote]:
         getter = (self._session or requests).get

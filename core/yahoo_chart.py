@@ -31,8 +31,11 @@ def _empty() -> pd.DataFrame:
 
 
 def fetch_chart(symbol: str, days: int, interval: str = "1d", timeout: float = 15.0, retries: int = 2,
-                session: Optional[requests.Session] = None, now: Optional[float] = None) -> pd.DataFrame:
-    """OHLCV for ``symbol`` over the last ``days`` days, or an EMPTY frame if Yahoo has nothing / cannot be reached. Never raises."""
+                session: Optional[requests.Session] = None, now: Optional[float] = None, utc: bool = False) -> pd.DataFrame:
+    """OHLCV for ``symbol`` over the last ``days`` days, or an EMPTY frame if Yahoo has nothing / cannot be reached. Never raises.
+
+    ``utc=True`` (used by core/market_data) gives a naive UTC index instead of exchange-local; daily+ bars stay labelled with
+    the exchange's calendar date, at 00:00."""
     now = time.time() if now is None else now
     params = {"period1": int(now - days * 86400), "period2": int(now), "interval": interval, "events": "div,splits"}
     getter = (session or requests).get
@@ -60,8 +63,12 @@ def fetch_chart(symbol: str, days: int, interval: str = "1d", timeout: float = 1
             for col in ("Open", "High", "Low", "Close"):
                 df[col] = df[col].astype("float64") * factor
         offset = int(result.get("meta", {}).get("gmtoffset", 0) or 0)
-        idx = pd.to_datetime(pd.Series(ts, dtype="int64") + offset, unit="s")
-        df.index = pd.DatetimeIndex(idx, name="Datetime")
+        idx = pd.DatetimeIndex(pd.to_datetime(pd.Series(ts, dtype="int64") + (0 if utc else offset), unit="s"))
+        if utc and interval not in _INTRADAY:
+            # The bar's calendar date is the exchange's. Its zone name is right for every bar; ``gmtoffset`` is only today's offset.
+            zone = result.get("meta", {}).get("exchangeTimezoneName")
+            idx = idx.tz_localize("UTC").tz_convert(zone).tz_localize(None) if zone else idx + pd.Timedelta(seconds=offset)
+        df.index = idx.rename("Datetime")
         if interval not in _INTRADAY:
             df.index = df.index.normalize()
         df = df.dropna(subset=["Open", "High", "Low", "Close"])

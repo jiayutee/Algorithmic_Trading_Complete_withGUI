@@ -1,13 +1,14 @@
 # Unified market data and live charting — plan and status
 
-Plan written 2026-12-08 (Phase 0); status last updated **2026-12-13**. Board row: T11. Owner OK 2026-12-08: build it, free data only.
+Plan written 2026-12-08 (Phase 0); status last updated **2026-12-28**. Board row: T11. Owner OK 2026-12-08: build it, free data only.
 
-## Status at a glance (2026-12-13)
+## Status at a glance (2026-12-28)
 | Step | What | State |
 |---|---|---|
-| S1 | `core/market_data`: fallback chains, circuit breaker, any-interval bars, Binance + Binance mirror + Yahoo | **Merged** (PR #64, 2026-12-08). Live-checked on the Mac 2026-12-08: 6/6 symbols, 4/4 quotes, 0.2–0.8 s each. Not used by any screen yet |
-| S2a | Local stream hub `ws://127.0.0.1:8765` (`core/market_data/hub.py`), first app owns it, others attach | **Merged** 2026-12-28 (PR #70, owner). Not used by any screen yet, not run on live feeds |
-| S2b | Shared lightweight-charts page; Dash "Live Chart (beta)" tab; desktop view behind a setting | **Next** (Engineer; unblocked) |
+| S1 | `core/market_data`: fallback chains, circuit breaker, any-interval bars, Binance + Binance mirror + Yahoo | **Merged** (PR #64, 2026-12-08). Live-checked on the Mac 2026-12-08: 6/6 symbols, 4/4 quotes, 0.2–0.8 s each |
+| S2a | Local stream hub `ws://127.0.0.1:8765` (`core/market_data/hub.py`), first app owns it, others attach | **Merged** (PR #70, 2026-12-28) |
+| S2b-1 | Shared lightweight-charts page, Dash "Live Chart (beta)" tab, market-hours status and UTC times (section 6, items 1–2) | **In review** (PR #102) |
+| S2b-2 | Desktop view of the same page behind a setting | **Next** after S2b-1 merges |
 | S3–S7 | See section 4 | Not started |
 
 Owner ask (2026-12-08): replace the laggy, not-live price charts with one market data provider that covers stocks, crypto,
@@ -146,8 +147,8 @@ From the S1 live check, the PR #70 review and the audit. Numbers 1–2 are requi
 8. **Free keys only (S3).** Alpaca IEX and Finnhub stay opt-in with free-tier keys; nothing that bills per use.
 
 ## 7. Will the overnight team pick this up?
-Yes, through BOARD row T11: the work session takes `ready`/`review` rows each night. PR #70 merged 2026-12-28,
-so the Engineer's next item is S2b (with improvements 1–2), then S3 (3, 4, 6, 7, 8). Anything MEDIUM or HIGH still waits
+Yes, through BOARD row T11: the work session takes `ready`/`review` rows each night. S2b-1 (with improvements 1–2) is in review;
+after it merges the Engineer's next item is S2b-2 (desktop view), then S3 (3, 4, 6, 7, 8). Anything MEDIUM or HIGH still waits
 for the owner to merge.
 
 Sources: [lightweight-charts](https://github.com/tradingview/lightweight-charts), [TradeX-chart](https://github.com/tradex-app/TradeX-chart),

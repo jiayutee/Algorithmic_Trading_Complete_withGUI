@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Live chart</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0d1117; color: #e6edf3; font: 12px system-ui, sans-serif; }
+  body { display: flex; flex-direction: column; }
+  #bar { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; padding: 6px 10px; }
+  #title { font-weight: 600; }
+  #price { font-variant-numeric: tabular-nums; }
+  #badge { padding: 1px 8px; border-radius: 10px; border: 1px solid currentColor; color: #8b949e; }
+  #info { color: #8b949e; }
+  #chart { flex: 1; min-height: 0; }
+</style>
+</head>
+<body>
+<div id="bar"><span id="title"></span><span id="price"></span><span id="badge" role="status">Connecting</span><span id="info"></span></div>
+<div id="chart"></div>
+<script src="vendor/lightweight-charts.standalone.production.js"></script>
+<script src="chart.js"></script>
+</body>
+</html>
