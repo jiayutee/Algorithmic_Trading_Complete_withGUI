@@ -930,6 +930,10 @@ class OpenBBNewsSource(BaseNewsSource):
             self.provider,
             f" [mapped from {raw_ticker}]" if ticker != raw_ticker else "",
         )
+        if not items:
+            # yfinance can also "succeed" with an empty list (reported for BTCUSDT, although it maps to BTC-USD),
+            # so an empty answer gets the same backup as a failed one.
+            items = self._yahoo_search_news(ticker, limit)
         return items, (OUTCOME_OK if items else OUTCOME_OK_EMPTY)
 
     _YAHOO_SEARCH_URL = "https://query2.finance.yahoo.com/v1/finance/search"

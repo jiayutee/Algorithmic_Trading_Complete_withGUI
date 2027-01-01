@@ -10,7 +10,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from core.news_sources import OUTCOME_ERROR, OUTCOME_OK, OpenBBNewsSource
+from core.news_sources import OUTCOME_ERROR, OUTCOME_OK, OUTCOME_OK_EMPTY, OpenBBNewsSource
 
 SEARCH = {"news": [
     {"title": "Bitcoin slides as ETF outflows grow", "link": "https://finance.yahoo.com/a1", "publisher": "Reuters",
@@ -88,3 +88,42 @@ def test_undated_openbb_article_is_flagged_as_fetch_time(monkeypatch):
     monkeypatch.setitem(sys.modules, "openbb", mod)
     items, _ = OpenBBNewsSource().fetch_classified("AAPL")
     assert items[0].pub_time_is_fetch_time is True
+
+
+def _openbb_returning(monkeypatch, results):
+    obb = MagicMock()
+    obb.news.company.return_value = types.SimpleNamespace(results=results)
+    mod = types.ModuleType("openbb")
+    mod.obb = obb
+    monkeypatch.setitem(sys.modules, "openbb", mod)
+    return obb
+
+
+def test_empty_openbb_answer_for_crypto_uses_the_fallback(monkeypatch):
+    """I8: no exception, just zero articles for BTC-USD -- this used to end as 'ok, empty'."""
+    monkeypatch.setenv("OPENBB_NEWS_YAHOO_FALLBACK", "true")
+    obb = _openbb_returning(monkeypatch, [])
+    with patch("core.news_sources.requests.get", return_value=_resp()) as get:
+        items, outcome = OpenBBNewsSource().fetch_classified("BTCUSDT")
+    assert obb.news.company.call_args.args[0] == "BTC-USD"
+    assert get.call_args.kwargs["params"]["q"] == "Bitcoin"
+    assert outcome == OUTCOME_OK and [i.headline for i in items] == ["Bitcoin slides as ETF outflows grow"]
+
+
+def test_empty_everywhere_stays_ok_empty(monkeypatch):
+    _openbb_returning(monkeypatch, [])
+    with patch("core.news_sources.requests.get", return_value=_resp(payload={"news": []})) as get:
+        assert OpenBBNewsSource().fetch_classified("BTCUSDT") == ([], OUTCOME_OK_EMPTY)     # switched off: no call
+        get.assert_not_called()
+        monkeypatch.setenv("OPENBB_NEWS_YAHOO_FALLBACK", "true")
+        assert OpenBBNewsSource().fetch_classified("BTCUSDT") == ([], OUTCOME_OK_EMPTY)     # an empty day is not an error
+        assert get.call_count == 1
+
+
+def test_no_fallback_call_when_openbb_has_articles(monkeypatch):
+    monkeypatch.setenv("OPENBB_NEWS_YAHOO_FALLBACK", "true")
+    _openbb_returning(monkeypatch, [types.SimpleNamespace(title="H", url="https://x/y", text="t", source="S", date=None)])
+    with patch("core.news_sources.requests.get") as get:
+        items, outcome = OpenBBNewsSource().fetch_classified("BTCUSDT")
+        assert len(items) == 1 and outcome == OUTCOME_OK
+        get.assert_not_called()
