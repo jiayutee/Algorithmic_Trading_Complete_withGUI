@@ -8,7 +8,9 @@ Builds one DataFrame of model inputs per (symbol, timestamp) from:
   4. time features          (cyclical day-of-week / month / hour)
 
 THE ONE RULE: the feature at row *t* may only use information that was known
-at *t*. Everything here is a trailing rolling / ewm / shift(+n) computation, or
+at *t*, where *t* means the CLOSE of the bar (bars are labelled by their start,
+and the row uses that bar's own close and the news published while it formed).
+Never act on a row at its bar's open. Everything here is a trailing rolling / ewm / shift(+n) computation, or
 an as-of join with a publication lag. ``test_feature_engineering.py`` proves it
 by truncation: features computed on ``df[:k]`` must equal the first ``k`` rows
 of features computed on the full ``df``.

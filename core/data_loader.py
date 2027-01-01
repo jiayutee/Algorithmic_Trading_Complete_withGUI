@@ -133,7 +133,7 @@ class DataLoader:
         try:
             news_df = self.news_pipeline.fetch_news_dataframe(symbol)
             if not news_df.empty:
-                df = self.news_pipeline.merge_features_into_prices(df, news_df, interval=interval)
+                df = self.news_pipeline.merge_features_into_prices(df, news_df, interval=interval, symbol=symbol)
                 logger.info("News sentiment and event features merged successfully.")
             else:
                 self._fill_missing_news_columns(df)
