@@ -93,6 +93,54 @@ def interval_to_pandas_freq(interval: str) -> str:
     return mapping.get(interval, "1D")
 
 
+_INTRADAY_SECONDS = {"1m": 60, "2m": 120, "3m": 180, "5m": 300, "15m": 900, "30m": 1800, "60m": 3600, "1h": 3600, "90m": 5400,
+                     "2h": 7200, "4h": 14400, "6h": 21600, "8h": 28800, "12h": 43200}
+
+
+def bar_close_times(index: pd.DatetimeIndex, interval: str, symbol: str) -> pd.DatetimeIndex | None:
+    """UTC-naive time at which each bar (UTC-naive START label) is complete; ``None`` = weekly and longer, not handled.
+
+    Crypto trades around the clock: start + interval (daily: the next UTC midnight). US stocks/ETFs: daily bars close at
+    16:00 New York, and an intraday bar never closes later than that (the last hourly bar runs 15:30-16:00); 13:00 half
+    days are not modelled. For anything else (indices, futures, FX, foreign listings such as ``7203.T``) the session is
+    not known here, so the bar's START is returned: that can only make news late, never early.
+    """
+    from core.instruments import kind_of
+    interval = str(interval or "1d").lower()
+    seconds = _INTRADAY_SECONDS.get(interval)
+    if seconds is None and interval != "1d":
+        return None
+    starts = index if seconds else index.normalize()
+    ends = starts + pd.Timedelta(seconds=seconds or 86400)
+    kind = kind_of(symbol)
+    if kind == "crypto" or symbol.strip().upper().endswith("-USD"):
+        return ends
+    if kind not in ("stock", "etf") or "." in symbol:
+        return starts
+    ny = "America/New_York"
+    dates = starts.tz_localize("UTC").tz_convert(ny).tz_localize(None).normalize() if seconds else starts
+    session_close = (dates + pd.Timedelta(hours=16)).tz_localize(ny).tz_convert("UTC").tz_localize(None)
+    if not seconds:
+        return session_close
+    return ends.where((ends <= session_close) | (starts >= session_close), session_close)   # after-hours bars: no cap
+
+
+def _assign_news_to_bars(news_df: pd.DataFrame, labels: pd.DatetimeIndex, closes: pd.DatetimeIndex) -> pd.DataFrame:
+    """Re-stamp each news item with the label of the first bar that closes AFTER it was published.
+
+    Items older than the first bar, and items published after the last bar closed, are dropped.
+    """
+    news = news_df.copy()
+    times = pd.to_datetime(news["datetime"], utc=True, errors="coerce")
+    news = news[times.notna()]
+    times = _normalize_index_to_utc_naive(pd.DatetimeIndex(times.dropna()))
+    pos = closes.searchsorted(times, side="right")
+    keep = (pos < len(labels)) & (times >= min(labels[0], closes[0]))
+    news = news[keep]
+    news["datetime"] = labels[pos[keep]].tz_localize("UTC")
+    return news
+
+
 # Search engines and news sites say "Bitcoin", not "BTCUSDT". Searching the exchange pair
 # returned mostly irrelevant exchange-contract pages (5 of 25 useful vs 20 of 25 for "Bitcoin").
 SYMBOL_ALIASES: dict[str, list[str]] = {
@@ -539,7 +587,8 @@ class NewsPipeline:
         aggregated["news_sentiment"] = aggregated["sentiment_balance"]
         return aggregated.fillna(0.0)
 
-    def merge_features_into_prices(self, price_df: pd.DataFrame, news_df: pd.DataFrame, interval: str = "1D") -> pd.DataFrame:
+    def merge_features_into_prices(self, price_df: pd.DataFrame, news_df: pd.DataFrame, interval: str = "1D",
+                                   symbol: str | None = None) -> pd.DataFrame:
         """Merge time-aligned news sentiment features into a price OHLCV DataFrame.
 
         Join strategy (``merge_asof`` backward carry-forward):
@@ -548,9 +597,17 @@ class NewsPipeline:
              as the **mean** over all news items in each bucket.
           2. For each price bar, ``pd.merge_asof`` with ``direction="backward"``
              attaches the most-recent news bucket whose timestamp is ≤ the bar's
-             timestamp.  This preserves causal order — no future news leaks in.
+             timestamp.
           3. Price bars that precede *any* news bucket receive 0.0 for all numeric
              sentiment columns (interpreted as "no news / neutral sentiment").
+
+        When is a row known? At the bar's CLOSE, never at its open: bars are labelled by their start and carry news
+        published while they were forming (the same convention as the bar's own close price).
+
+        Pass ``symbol`` to make that true for every market. Without it, buckets are plain UTC windows, so a US stock's
+        daily bar also gets news published after the 16:00 New York close (e.g. evening earnings), and an interval such
+        as "4h" gets the whole UTC day's news. With it, each item goes to the first bar that closes after publication
+        (see :func:`bar_close_times`). Weekly and monthly bars keep the plain buckets.
 
         Added column ``news_sentiment``:
             Mean sentiment balance (positive − negative) for all news items
@@ -577,7 +634,16 @@ class NewsPipeline:
         # normalize price index to UTC-naive nanosecond precision
         frame.index = _normalize_index_to_utc_naive(frame.index)
 
-        aggregated = self.aggregate_news_features(news_df, freq=interval_to_pandas_freq(interval))
+        freq = interval_to_pandas_freq(interval)
+        if symbol and news_df is not None and not news_df.empty:
+            labels = frame.index.sort_values()
+            closes = bar_close_times(labels, interval, symbol)
+            if closes is not None:
+                news_df = _assign_news_to_bars(news_df, labels, closes)
+                seconds = _INTRADAY_SECONDS.get(str(interval).lower())
+                freq = f"{seconds}s" if seconds else "1D"
+
+        aggregated = self.aggregate_news_features(news_df, freq=freq)
         if aggregated.empty:
             for column in DEFAULT_NUMERIC_COLUMNS:
                 if column not in frame.columns:

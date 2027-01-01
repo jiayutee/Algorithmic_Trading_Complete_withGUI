@@ -280,7 +280,7 @@ try:
                 st.caption(dt_label)
 
         # Merge news features into prices if possible
-        merged = news_pipeline.merge_features_into_prices(df.copy(), news_df, interval=interval)
+        merged = news_pipeline.merge_features_into_prices(df.copy(), news_df, interval=interval, symbol=symbol)
         if merged is not None and not merged.empty:
             st.subheader("Merged News Features (sample)")
             st.dataframe(merged[[c for c in merged.columns if c.startswith("news_") or c in ["impact_score", "news_count", "news_flow_ratio"]]].tail(20))
