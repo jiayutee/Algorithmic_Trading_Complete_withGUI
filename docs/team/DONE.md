@@ -25,3 +25,4 @@ One line per finished task: `date · ID · task · PR`. Older history: the Notio
 2026-12-29 · T2 · Phase 10.1 Kyle's lambda complete: slice 3 teaching doc (Reviewer auto-merge); optional sentiment control not run, NEEDS MAC · #103
 2026-12-29 · team · debrief 2026-12-28, board plan 2026-12-28, Hawkes lesson 3 record (Reviewer auto-merge) · #100, #101, #98
 2026-12-30 · team · debrief 2026-12-29 (Reviewer auto-merge) · #104
+2027-01-02 · team · debrief 2027-01-01 with scorecard, board plan 2027-01-01 (Reviewer auto-merge) · #105, #106
