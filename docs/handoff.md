@@ -2,7 +2,24 @@
 
 Read this first. After every task, **overwrite the "Last task" block** (keep it under ~25 lines), then move the old block into the log below. Distinguish implemented, tested, merged and deployed. Plan and notebook: [CONTINUATION_PLAN.md](CONTINUATION_PLAN.md), [algotrader_notebook.html](algotrader_notebook.html).
 
-## Last task — 2027-01-01 — Team lead debrief (night of 2026-12-31) + weekly scorecard
+## Last task — 2027-01-02 — Team lead debrief (night of 2027-01-01)
+**Current task:** nightly debrief (facts from git + GitHub only; no Notion). The owner chose I12 and I8 as tonight's work.
+**Auto-merged by the Reviewer pass (00:31 Berlin, LOW, docs only; CI "Run pytest (non-GUI)" green on each and on main with both):** [#105](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/105) debrief 2027-01-01 with scorecard; [#106](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/106) board plan 2027-01-01.
+**Prepared, not merged, approved (CI green, no conflict). Owner merges:**
+- [#108](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/108) I8 (MEDIUM): when OpenBB returns no news without an error, the existing Yahoo backup is now used. Mocked tests only; live Yahoo is blocked in the cloud, so refresh BTCUSDT news once on the Mac after merging.
+- [#102](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/102) T11 S2b-1 (MEDIUM): "Live Chart (beta)" tab in Dash. Approval stands; stocks, FX and futures not checked on real data.
+- [#99](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/99) LESSONS (now two lines), written by the Reviewer chat, which does not merge its own PRs.
+**Prepared, waiting for re-review, do not merge yet:**
+- [#107](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/107) I12 (MEDIUM): **the news leak is real**. On US stock/ETF daily bars, and on intervals missing from the bucket map (e.g. 4h), news published after the close landed on the bar that had already closed. Crypto 1m-1h and 1d: no leak. No effect on model results found so far: training, Dash and the paper runner load without news. The Reviewer found that the first version added a new leak on hourly stock bars (CHANGES NEEDED); the fix was pushed (974a536), CI is green, and the next Reviewer pass checks it.
+**Known gap left by #107:** the direct Yahoo fallback (`core/yahoo_chart.py`) labels intraday bars in exchange-local time and the merge reads them as UTC; check it after #102 merges. Half days and monthly bars are also not handled (limits in the PR).
+**Owner-merged tonight:** none.
+**Problems / stuck:** no board row is `ready` for the next work session beyond finishing #107. PyQt5 is not pinned (I13): do not upgrade it on the Mac. T1 re-count NEEDS MAC; branch protection still off on the board (T10).
+**Next steps:** owner merges #102, #108 and #99, then on the Mac: `git pull`, open AAPL in the new tab, refresh BTCUSDT news. Owner also picks the first UI slice (T7) and says "pin it" for I13. Reviewer: re-check #107.
+**Related open issues:** BOARD T1, T7, T10, T11, I8, I12, I13.
+
+## Log of earlier tasks (newest entries are at the bottom)
+
+## Previous — 2027-01-01 — Team lead debrief (night of 2026-12-31) + weekly scorecard
 **Current task:** nightly debrief and Friday scorecard (facts from git + GitHub only; no Notion).
 **Tonight:** nothing merged, no new PR. Since the last entry the only merge was [#104](https://github.com/jiayutee/Algorithmic_Trading_Complete_withGUI/pull/104) (debrief 2026-12-29, auto-merged 2026-12-30); the two nights after it had no debrief PR.
 **Prepared, not merged (CI "Run pytest (non-GUI)" green, no conflict). Owner merges both:**
@@ -23,8 +40,6 @@ Rejected 0, reverted 0. Opened earlier, owner-merged 2026-12-28: #70 and #94 (En
 **Problems / stuck:** no board row has been `ready` since 2026-12-29, so the work session has been idle. PyQt5 is not pinned (I13): do not upgrade it on the Mac. T1 re-count NEEDS MAC; branch protection still off on the board (T10).
 **Next steps:** owner merges #102 and #99, then on the Mac runs `git pull` and opens AAPL in the new tab; picks the first UI slice (T7); says "pin it" for I13. Lead brief: I12 (confirm the same-bar news leak in code) and I8 need no owner decision to start; plan them if nothing else is `ready`.
 **Related open issues:** BOARD T1, T7, T10, T11, I8, I12, I13.
-
-## Log of earlier tasks (newest entries are at the bottom)
 
 ## Previous — 2026-12-29 — Team lead debrief (night of 2026-12-28)
 **Current task:** nightly debrief (facts from git, GitHub and the team's threads; no Notion).
